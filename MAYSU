@@ -3,303 +3,454 @@ local RS=game:GetService("ReplicatedStorage")
 local TS=game:GetService("TweenService")
 local UIS=game:GetService("UserInputService")
 local cfg={farm=false,skip=false,afk=false,upgrade=false,redeem=false,spin=false,summon=false,quest=false,milestone=false,battlepass=false,index=false,playtime=false}
-local function inv(n)pcall(function()local e=RS:FindFirstChild("endpoints")if not e then return end;local c=e:FindFirstChild("client_to_server")if not c then return end;local r=c:FindFirstChild(n)if not r then return end;if r:IsA("RemoteFunction")then r:InvokeServer()else r:FireServer()end end)end
-pcall(function()game:GetService("CoreGui"):FindFirstChild("MH2"):Destroy()end)
-pcall(function()p.PlayerGui:FindFirstChild("MH2"):Destroy()end)
-local sg=Instance.new("ScreenGui")sg.Name="MH2"sg.ResetOnSpawn=false sg.DisplayOrder=999
-local ok=pcall(function()sg.Parent=game:GetService("CoreGui")end)if not ok then sg.Parent=p.PlayerGui end
 
--- Ana pencere 700x460
-local win=Instance.new("Frame")win.Size=UDim2.new(0,700,0,460)win.Position=UDim2.new(0.5,-350,0.5,-230)win.BackgroundColor3=Color3.fromRGB(22,22,26)win.BorderSizePixel=0 win.ClipsDescendants=true win.Parent=sg
-Instance.new("UICorner",win).CornerRadius=UDim.new(0,10)
+local function inv(n)
+	pcall(function()
+		local e=RS:FindFirstChild("endpoints")
+		if not e then return end
+		local c=e:FindFirstChild("client_to_server")
+		if not c then return end
+		local r=c:FindFirstChild(n)
+		if not r then return end
+		if r:IsA("RemoteFunction") then r:InvokeServer() else r:FireServer() end
+	end)
+end
 
--- Sol dar sidebar (60px) ikonlu
-local sbi=Instance.new("Frame")sbi.Size=UDim2.new(0,60,1,0)sbi.BackgroundColor3=Color3.fromRGB(16,16,20)sbi.BorderSizePixel=0 sbi.Parent=win
-local sdv=Instance.new("Frame")sdv.Size=UDim2.new(0,1,1,0)sdv.Position=UDim2.new(1,0,0,0)sdv.BackgroundColor3=Color3.fromRGB(35,35,42)sdv.BorderSizePixel=0 sdv.Parent=sbi
+pcall(function() game:GetService("CoreGui"):FindFirstChild("MH3"):Destroy() end)
+pcall(function() p.PlayerGui:FindFirstChild("MH3"):Destroy() end)
 
--- Genis sol menu (200px) tab isimleri
-local sbw=Instance.new("Frame")sbw.Size=UDim2.new(0,200,1,0)sbw.Position=UDim2.new(0,60,0,0)sbw.BackgroundColor3=Color3.fromRGB(19,19,23)sbw.BorderSizePixel=0 sbw.Parent=win
-local sdv2=Instance.new("Frame")sdv2.Size=UDim2.new(0,1,1,0)sdv2.Position=UDim2.new(1,0,0,0)sdv2.BackgroundColor3=Color3.fromRGB(35,35,42)sdv2.BorderSizePixel=0 sdv2.Parent=sbw
+local sg=Instance.new("ScreenGui")
+sg.Name="MH3"
+sg.ResetOnSpawn=false
+sg.DisplayOrder=999
+local ok=pcall(function() sg.Parent=game:GetService("CoreGui") end)
+if not ok then sg.Parent=p.PlayerGui end
 
--- Logo area
-local logo=Instance.new("TextLabel")logo.Text="Maysu Hub"logo.Font=Enum.Font.GothamBold logo.TextSize=14 logo.TextColor3=Color3.fromRGB(220,220,235)logo.BackgroundTransparency=1 logo.Position=UDim2.new(0,0,0,0)logo.Size=UDim2.new(1,0,0,55)logo.TextXAlignment=Enum.TextXAlignment.Center logo.Parent=sbw
-local logosub=Instance.new("TextLabel")logosub.Text="v6 PRO"logosub.Font=Enum.Font.Gotham logosub.TextSize=9 logosub.TextColor3=Color3.fromRGB(200,50,80)logosub.BackgroundTransparency=1 logosub.Position=UDim2.new(0,0,0,30)logosub.Size=UDim2.new(1,0,0,20)logosub.TextXAlignment=Enum.TextXAlignment.Center logosub.Parent=sbw
+-- Ana pencere
+local win=Instance.new("Frame")
+win.Size=UDim2.new(0,680,0,440)
+win.Position=UDim2.new(0.5,-340,0.5,-220)
+win.BackgroundColor3=Color3.fromRGB(20,20,24)
+win.BorderSizePixel=0
+win.ClipsDescendants=true
+win.Parent=sg
+Instance.new("UICorner",win).CornerRadius=UDim.new(0,8)
 
--- Sag icerik alani
-local ct=Instance.new("Frame")ct.Size=UDim2.new(1,-260,1,0)ct.Position=UDim2.new(0,260,0,0)ct.BackgroundColor3=Color3.fromRGB(22,22,26)ct.BorderSizePixel=0 ct.Parent=win
+-- Sol sidebar (180px)
+local sidebar=Instance.new("Frame")
+sidebar.Size=UDim2.new(0,180,1,0)
+sidebar.BackgroundColor3=Color3.fromRGB(16,16,20)
+sidebar.BorderSizePixel=0
+sidebar.Parent=win
 
--- Ust bar (sag taraf)
-local topbar=Instance.new("Frame")topbar.Size=UDim2.new(1,0,0,46)topbar.BackgroundColor3=Color3.fromRGB(18,18,22)topbar.BorderSizePixel=0 topbar.Parent=ct
-local tbdiv=Instance.new("Frame")tbdiv.Size=UDim2.new(1,0,0,1)tbdiv.Position=UDim2.new(0,0,1,-1)tbdiv.BackgroundColor3=Color3.fromRGB(35,35,42)tbdiv.BorderSizePixel=0 tbdiv.Parent=topbar
+-- Sidebar sag cizgi
+local sdiv=Instance.new("Frame")
+sdiv.Size=UDim2.new(0,1,1,0)
+sdiv.Position=UDim2.new(1,0,0,0)
+sdiv.BackgroundColor3=Color3.fromRGB(32,32,38)
+sdiv.BorderSizePixel=0
+sdiv.Parent=sidebar
 
--- Arama kutusu
-local srch=Instance.new("Frame")srch.Size=UDim2.new(0,220,0,28)srch.Position=UDim2.new(0,10,0.5,-14)srch.BackgroundColor3=Color3.fromRGB(28,28,34)srch.BorderSizePixel=0 srch.Parent=topbar
-Instance.new("UICorner",srch).CornerRadius=UDim.new(0,6)
-local sico=Instance.new("TextLabel")sico.Text="🔍"sico.Font=Enum.Font.Gotham sico.TextSize=11 sico.BackgroundTransparency=1 sico.TextColor3=Color3.fromRGB(80,80,100)sico.Position=UDim2.new(0,6,0,0)sico.Size=UDim2.new(0,20,1,0)sico.Parent=srch
-local stxt=Instance.new("TextBox")stxt.Text=""stxt.PlaceholderText="Search..."stxt.Font=Enum.Font.Gotham stxt.TextSize=11 stxt.TextColor3=Color3.fromRGB(180,180,200)stxt.PlaceholderColor3=Color3.fromRGB(70,70,90)stxt.BackgroundTransparency=1 stxt.Position=UDim2.new(0,26,0,0)stxt.Size=UDim2.new(1,-30,1,0)stxt.TextXAlignment=Enum.TextXAlignment.Left stxt.Parent=srch
+-- Logo
+local logo=Instance.new("TextLabel")
+logo.Text="Maysu Hub"
+logo.Font=Enum.Font.GothamBold
+logo.TextSize=15
+logo.TextColor3=Color3.fromRGB(230,230,240)
+logo.BackgroundTransparency=1
+logo.Position=UDim2.new(0,0,0,16)
+logo.Size=UDim2.new(1,0,0,22)
+logo.TextXAlignment=Enum.TextXAlignment.Center
+logo.Parent=sidebar
 
--- Kapat butonu
-local xb=Instance.new("TextButton")xb.Text="✕"xb.Font=Enum.Font.GothamBold xb.TextSize=13 xb.TextColor3=Color3.fromRGB(100,100,120)xb.BackgroundTransparency=1 xb.Size=UDim2.new(0,40,1,0)xb.Position=UDim2.new(1,-40,0,0)xb.Parent=topbar
-xb.MouseButton1Click:Connect(function()win.Visible=false end)
-xb.MouseEnter:Connect(function()xb.TextColor3=Color3.fromRGB(220,60,60)end)
-xb.MouseLeave:Connect(function()xb.TextColor3=Color3.fromRGB(100,100,120)end)
+local ver=Instance.new("TextLabel")
+ver.Text="v6 PRO"
+ver.Font=Enum.Font.GothamBold
+ver.TextSize=9
+ver.TextColor3=Color3.fromRGB(200,50,80)
+ver.BackgroundTransparency=1
+ver.Position=UDim2.new(0,0,0,38)
+ver.Size=UDim2.new(1,0,0,14)
+ver.TextXAlignment=Enum.TextXAlignment.Center
+ver.Parent=sidebar
 
--- Drag (topbar uzerinden)
+-- Ayrac
+local sep=Instance.new("Frame")
+sep.Size=UDim2.new(1,-24,0,1)
+sep.Position=UDim2.new(0,12,0,60)
+sep.BackgroundColor3=Color3.fromRGB(32,32,38)
+sep.BorderSizePixel=0
+sep.Parent=sidebar
+
+-- Sag icerik
+local ct=Instance.new("Frame")
+ct.Size=UDim2.new(1,-180,1,0)
+ct.Position=UDim2.new(0,180,0,0)
+ct.BackgroundColor3=Color3.fromRGB(20,20,24)
+ct.BorderSizePixel=0
+ct.Parent=win
+
+-- Ust bar
+local topbar=Instance.new("Frame")
+topbar.Size=UDim2.new(1,0,0,42)
+topbar.BackgroundColor3=Color3.fromRGB(16,16,20)
+topbar.BorderSizePixel=0
+topbar.Parent=ct
+
+local tbdiv=Instance.new("Frame")
+tbdiv.Size=UDim2.new(1,0,0,1)
+tbdiv.Position=UDim2.new(0,0,1,-1)
+tbdiv.BackgroundColor3=Color3.fromRGB(32,32,38)
+tbdiv.BorderSizePixel=0
+tbdiv.Parent=topbar
+
+-- Baslik (sag panelde)
+local pagetitle=Instance.new("TextLabel")
+pagetitle.Text="Lobby"
+pagetitle.Font=Enum.Font.GothamBold
+pagetitle.TextSize=13
+pagetitle.TextColor3=Color3.fromRGB(220,220,235)
+pagetitle.BackgroundTransparency=1
+pagetitle.Position=UDim2.new(0,14,0,0)
+pagetitle.Size=UDim2.new(0.5,0,1,0)
+pagetitle.TextXAlignment=Enum.TextXAlignment.Left
+pagetitle.Parent=topbar
+
+-- Kapat
+local xb=Instance.new("TextButton")
+xb.Text="✕"
+xb.Font=Enum.Font.GothamBold
+xb.TextSize=13
+xb.TextColor3=Color3.fromRGB(80,80,100)
+xb.BackgroundTransparency=1
+xb.Size=UDim2.new(0,38,1,0)
+xb.Position=UDim2.new(1,-38,0,0)
+xb.Parent=topbar
+xb.MouseButton1Click:Connect(function() win.Visible=false end)
+xb.MouseEnter:Connect(function() xb.TextColor3=Color3.fromRGB(220,60,60) end)
+xb.MouseLeave:Connect(function() xb.TextColor3=Color3.fromRGB(80,80,100) end)
+
+-- Drag
 local dr,ds,wp=false,nil,nil
-topbar.InputBegan:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dr=true;ds=i.Position;wp=win.Position end end)
-topbar.InputEnded:Connect(function(i)if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dr=false end end)
-UIS.InputChanged:Connect(function(i)if dr and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch)then local d=i.Position-ds;win.Position=UDim2.new(wp.X.Scale,wp.X.Offset+d.X,wp.Y.Scale,wp.Y.Offset+d.Y)end end)
-
--- Icerik scroll alani (2 kolon)
-local scroll=Instance.new("ScrollingFrame")scroll.Size=UDim2.new(1,0,1,-46)scroll.Position=UDim2.new(0,0,0,46)scroll.BackgroundTransparency=1 scroll.BorderSizePixel=0 scroll.ScrollBarThickness=4 scroll.ScrollBarImageColor3=Color3.fromRGB(200,50,80)scroll.CanvasSize=UDim2.new(0,0,0,0)scroll.AutomaticCanvasSize=Enum.AutomaticSize.Y scroll.ScrollingDirection=Enum.ScrollingDirection.Y scroll.Visible=true scroll.Parent=ct
+topbar.InputBegan:Connect(function(i)
+	if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
+		dr=true;ds=i.Position;wp=win.Position
+	end
+end)
+topbar.InputEnded:Connect(function(i)
+	if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then dr=false end
+end)
+UIS.InputChanged:Connect(function(i)
+	if dr and(i.UserInputType==Enum.UserInputType.MouseMovement or i.UserInputType==Enum.UserInputType.Touch) then
+		local d=i.Position-ds
+		win.Position=UDim2.new(wp.X.Scale,wp.X.Offset+d.X,wp.Y.Scale,wp.Y.Offset+d.Y)
+	end
+end)
 
 -- Tab sistemi
-local pages={}local tbs={}local tbicons={}
-local TABDATA={
-	{n="Lobby",i="🏠"},
-	{n="Gameplay",i="⚔"},
-	{n="AutoPlay",i="▶"},
-	{n="Rewards",i="🎁"},
-	{n="Settings",i="⚙"},
-}
+local TABS={"Lobby","Gameplay","AutoPlay","Rewards","Settings"}
+local pages={}
+local tbs={}
 
 local function sw(key)
-	for k,pg in pairs(pages) do pg.Visible=(k==key)end
+	pagetitle.Text=key
+	for k,pg in pairs(pages) do pg.Visible=(k==key) end
 	for k,tb in pairs(tbs) do
 		local on=(k==key)
+		tb.TextColor3=on and Color3.fromRGB(230,230,245) or Color3.fromRGB(70,70,90)
 		tb.BackgroundTransparency=on and 0 or 1
-		tb.TextColor3=on and Color3.fromRGB(220,220,235) or Color3.fromRGB(80,80,100)
-		local id=tb:FindFirstChild("I")if id then id.Visible=on end
-	end
-	for k,ib in pairs(tbicons) do
-		local on=(k==key)
-		ib.BackgroundColor3=on and Color3.fromRGB(200,50,80) or Color3.fromRGB(0,0,0)
-		ib.BackgroundTransparency=on and 0 or 1
+		local ind=tb:FindFirstChild("Ind")
+		if ind then ind.Visible=on end
 	end
 end
 
-for i,td in ipairs(TABDATA) do
-	-- Ikon buton (sol dar sidebar)
-	local ib=Instance.new("TextButton")ib.Size=UDim2.new(1,0,0,52)ib.Position=UDim2.new(0,0,0,55+(i-1)*52)ib.Text=td.i ib.Font=Enum.Font.GothamBold ib.TextSize=18 ib.BackgroundTransparency=1 ib.BackgroundColor3=Color3.fromRGB(200,50,80)ib.BorderSizePixel=0 ib.Parent=sbi
-	Instance.new("UICorner",ib).CornerRadius=UDim.new(0,6)
-	ib.MouseButton1Click:Connect(function()sw(td.n)end)
-	tbicons[td.n]=ib
-
-	-- Metin buton (genis sidebar)
-	local tb=Instance.new("TextButton")tb.Size=UDim2.new(1,-8,0,38)tb.Position=UDim2.new(0,4,0,55+(i-1)*42)tb.Text=td.n tb.Font=Enum.Font.GothamMedium tb.TextSize=13 tb.TextColor3=Color3.fromRGB(80,80,100)tb.BackgroundColor3=Color3.fromRGB(28,28,34)tb.BackgroundTransparency=1 tb.BorderSizePixel=0 tb.TextXAlignment=Enum.TextXAlignment.Left tb.Parent=sbw
+for i,name in ipairs(TABS) do
+	local tb=Instance.new("TextButton")
+	tb.Size=UDim2.new(1,-12,0,34)
+	tb.Position=UDim2.new(0,6,0,70+(i-1)*38)
+	tb.Text="  "..name
+	tb.Font=Enum.Font.GothamMedium
+	tb.TextSize=12
+	tb.TextColor3=Color3.fromRGB(70,70,90)
+	tb.BackgroundColor3=Color3.fromRGB(26,26,32)
+	tb.BackgroundTransparency=1
+	tb.BorderSizePixel=0
+	tb.TextXAlignment=Enum.TextXAlignment.Left
+	tb.Parent=sidebar
 	Instance.new("UICorner",tb).CornerRadius=UDim.new(0,6)
-	local id=Instance.new("Frame")id.Name="I"id.Size=UDim2.new(0,3,0,20)id.Position=UDim2.new(0,0,0.5,-10)id.BackgroundColor3=Color3.fromRGB(200,50,80)id.BorderSizePixel=0 id.Visible=false id.Parent=tb
-	tb.MouseButton1Click:Connect(function()sw(td.n)end)
-	tbs[td.n]=tb
 
-	-- Sayfa (2 kolonlu)
-	local pg=Instance.new("Frame")pg.Name=td.n pg.Size=UDim2.new(1,0,1,0)pg.BackgroundTransparency=1 pg.Visible=false pg.Parent=scroll
-	local ll=Instance.new("UIListLayout")ll.FillDirection=Enum.FillDirection.Horizontal ll.Padding=UDim.new(0,8)ll.SortOrder=Enum.SortOrder.LayoutOrder ll.HorizontalAlignment=Enum.HorizontalAlignment.Left ll.VerticalAlignment=Enum.VerticalAlignment.Top ll.Wraps=true ll.Parent=pg
-	local lp=Instance.new("UIPadding")lp.PaddingAll=UDim.new(0,8)lp.Parent=pg
-	pages[td.n]=pg
+	local ind=Instance.new("Frame")
+	ind.Name="Ind"
+	ind.Size=UDim2.new(0,3,0,16)
+	ind.Position=UDim2.new(0,0,0.5,-8)
+	ind.BackgroundColor3=Color3.fromRGB(200,50,80)
+	ind.BorderSizePixel=0
+	ind.Visible=false
+	ind.Parent=tb
+	Instance.new("UICorner",ind).CornerRadius=UDim.new(0,2)
+
+	tb.MouseButton1Click:Connect(function() sw(name) end)
+	tbs[name]=tb
+
+	-- Sayfa
+	local pg=Instance.new("ScrollingFrame")
+	pg.Name=name
+	pg.Size=UDim2.new(1,0,1,-42)
+	pg.Position=UDim2.new(0,0,0,42)
+	pg.BackgroundTransparency=1
+	pg.BorderSizePixel=0
+	pg.ScrollBarThickness=3
+	pg.ScrollBarImageColor3=Color3.fromRGB(200,50,80)
+	pg.CanvasSize=UDim2.new(0,0,0,800)
+	pg.ScrollingDirection=Enum.ScrollingDirection.Y
+	pg.Visible=false
+	pg.Parent=ct
+	pages[name]=pg
 end
 
--- Kolon olusturucu
-local function newCol(parent)
-	local col=Instance.new("Frame")col.Size=UDim2.new(0,190,0,0)col.AutomaticSize=Enum.AutomaticSize.Y col.BackgroundTransparency=1 col.Parent=parent
-	local ll=Instance.new("UIListLayout")ll.FillDirection=Enum.FillDirection.Vertical ll.Padding=UDim.new(0,6)ll.SortOrder=Enum.SortOrder.LayoutOrder ll.Parent=col
-	return col
-end
-
--- Section olusturucu (collapsible)
-local lo=0
+-- Yardimci fonksiyonlar
 local function sec(parent,txt)
-	lo=lo+1
-	local wrap=Instance.new("Frame")wrap.Size=UDim2.new(1,0,0,0)wrap.AutomaticSize=Enum.AutomaticSize.Y wrap.BackgroundTransparency=1 wrap.LayoutOrder=lo wrap.Parent=parent
-	local wll=Instance.new("UIListLayout")wll.FillDirection=Enum.FillDirection.Vertical wll.Padding=UDim.new(0,0)wll.SortOrder=Enum.SortOrder.LayoutOrder wll.Parent=wrap
-
-	local hdr=Instance.new("TextButton")hdr.Size=UDim2.new(1,0,0,30)hdr.BackgroundColor3=Color3.fromRGB(28,28,34)hdr.BorderSizePixel=0 hdr.Text=""hdr.AutoButtonColor=false hdr.LayoutOrder=1 hdr.Parent=wrap
-	Instance.new("UICorner",hdr).CornerRadius=UDim.new(0,6)
-	local ico=Instance.new("TextLabel")ico.Text="▶"ico.Font=Enum.Font.GothamBold ico.TextSize=10 ico.TextColor3=Color3.fromRGB(200,50,80)ico.BackgroundTransparency=1 ico.Position=UDim2.new(0,8,0,0)ico.Size=UDim2.new(0,16,1,0)ico.Parent=hdr
-	local lbl=Instance.new("TextLabel")lbl.Text=txt lbl.Font=Enum.Font.GothamBold lbl.TextSize=11 lbl.TextColor3=Color3.fromRGB(180,180,200)lbl.BackgroundTransparency=1 lbl.Position=UDim2.new(0,26,0,0)lbl.Size=UDim2.new(1,-50,1,0)lbl.TextXAlignment=Enum.TextXAlignment.Left lbl.Parent=hdr
-	local arr=Instance.new("TextLabel")arr.Text="▼"arr.Font=Enum.Font.GothamBold arr.TextSize=10 arr.TextColor3=Color3.fromRGB(100,100,120)arr.BackgroundTransparency=1 arr.Position=UDim2.new(1,-24,0,0)arr.Size=UDim2.new(0,20,1,0)arr.TextXAlignment=Enum.TextXAlignment.Center arr.Parent=hdr
-
-	local body=Instance.new("Frame")body.Size=UDim2.new(1,0,0,0)body.AutomaticSize=Enum.AutomaticSize.Y body.BackgroundColor3=Color3.fromRGB(25,25,30)body.BorderSizePixel=0 body.LayoutOrder=2 body.ClipsDescendants=true body.Parent=wrap
-	Instance.new("UICorner",body).CornerRadius=UDim.new(0,6)
-	local bll=Instance.new("UIListLayout")bll.FillDirection=Enum.FillDirection.Vertical bll.Padding=UDim.new(0,0)bll.SortOrder=Enum.SortOrder.LayoutOrder bll.Parent=body
-	local bp=Instance.new("UIPadding")bp.PaddingBottom=UDim.new(0,4)bp.PaddingTop=UDim.new(0,2)bp.Parent=body
-
-	local open=true
-	hdr.MouseButton1Click:Connect(function()
-		open=not open
-		body.Visible=open
-		arr.Text=open and "▼" or "▶"
-	end)
-	return body
+	local f=Instance.new("Frame")
+	f.BackgroundTransparency=1
+	f.Size=UDim2.new(1,-16,0,28)
+	f.Parent=parent
+	local t=Instance.new("TextLabel")
+	t.Text=txt
+	t.Font=Enum.Font.GothamBold
+	t.TextSize=10
+	t.TextColor3=Color3.fromRGB(200,50,80)
+	t.BackgroundTransparency=1
+	t.Size=UDim2.new(1,0,1,0)
+	t.Position=UDim2.new(0,0,0,0)
+	t.TextXAlignment=Enum.TextXAlignment.Left
+	t.Parent=f
 end
 
--- Toggle olusturucu
 local function tog(parent,key,lbl)
-	lo=lo+1
-	local row=Instance.new("Frame")row.BackgroundTransparency=1 row.Size=UDim2.new(1,0,0,30)row.LayoutOrder=lo row.Parent=parent
-	local dv=Instance.new("Frame")dv.Size=UDim2.new(1,-16,0,1)dv.Position=UDim2.new(0,8,1,-1)dv.BackgroundColor3=Color3.fromRGB(32,32,40)dv.BorderSizePixel=0 dv.Parent=row
-	local lb=Instance.new("TextLabel")lb.Text=lbl lb.Font=Enum.Font.GothamMedium lb.TextSize=11 lb.TextColor3=Color3.fromRGB(180,180,205)lb.BackgroundTransparency=1 lb.Position=UDim2.new(0,10,0,0)lb.Size=UDim2.new(1,-52,1,0)lb.TextXAlignment=Enum.TextXAlignment.Left lb.Parent=row
-	local pill=Instance.new("Frame")pill.Size=UDim2.new(0,34,0,17)pill.Position=UDim2.new(1,-42,0.5,-8)pill.BackgroundColor3=Color3.fromRGB(45,45,58)pill.BorderSizePixel=0 pill.Parent=row
+	local row=Instance.new("Frame")
+	row.BackgroundTransparency=1
+	row.Size=UDim2.new(1,-16,0,32)
+	row.Parent=parent
+
+	local dv=Instance.new("Frame")
+	dv.Size=UDim2.new(1,0,0,1)
+	dv.Position=UDim2.new(0,0,1,-1)
+	dv.BackgroundColor3=Color3.fromRGB(28,28,34)
+	dv.BorderSizePixel=0
+	dv.Parent=row
+
+	local lb=Instance.new("TextLabel")
+	lb.Text=lbl
+	lb.Font=Enum.Font.GothamMedium
+	lb.TextSize=11
+	lb.TextColor3=Color3.fromRGB(175,175,200)
+	lb.BackgroundTransparency=1
+	lb.Position=UDim2.new(0,0,0,0)
+	lb.Size=UDim2.new(1,-50,1,0)
+	lb.TextXAlignment=Enum.TextXAlignment.Left
+	lb.Parent=row
+
+	local pill=Instance.new("Frame")
+	pill.Size=UDim2.new(0,32,0,16)
+	pill.Position=UDim2.new(1,-38,0.5,-8)
+	pill.BackgroundColor3=Color3.fromRGB(38,38,50)
+	pill.BorderSizePixel=0
+	pill.Parent=row
 	Instance.new("UICorner",pill).CornerRadius=UDim.new(0,8)
-	local th=Instance.new("Frame")th.Size=UDim2.new(0,13,0,13)th.Position=UDim2.new(0,2,0.5,-6)th.BackgroundColor3=Color3.fromRGB(180,180,200)th.BorderSizePixel=0 th.Parent=pill
+
+	local th=Instance.new("Frame")
+	th.Size=UDim2.new(0,12,0,12)
+	th.Position=UDim2.new(0,2,0.5,-6)
+	th.BackgroundColor3=Color3.fromRGB(160,160,185)
+	th.BorderSizePixel=0
+	th.Parent=pill
 	Instance.new("UICorner",th).CornerRadius=UDim.new(0,6)
-	local ht=Instance.new("TextButton")ht.Size=UDim2.new(1,0,1,0)ht.BackgroundTransparency=1 ht.Text=""ht.Parent=row
+
+	local ht=Instance.new("TextButton")
+	ht.Size=UDim2.new(1,0,1,0)
+	ht.BackgroundTransparency=1
+	ht.Text=""
+	ht.Parent=row
 	ht.MouseButton1Click:Connect(function()
-		cfg[key]=not cfg[key];local on=cfg[key]
-		TS:Create(pill,TweenInfo.new(0.15),{BackgroundColor3=on and Color3.fromRGB(200,50,80) or Color3.fromRGB(45,45,58)}):Play()
-		TS:Create(th,TweenInfo.new(0.15),{Position=on and UDim2.new(1,-15,0.5,-6) or UDim2.new(0,2,0.5,-6)}):Play()
+		cfg[key]=not cfg[key]
+		local on=cfg[key]
+		TS:Create(pill,TweenInfo.new(0.12),{BackgroundColor3=on and Color3.fromRGB(200,50,80) or Color3.fromRGB(38,38,50)}):Play()
+		TS:Create(th,TweenInfo.new(0.12),{Position=on and UDim2.new(1,-14,0.5,-6) or UDim2.new(0,2,0.5,-6)}):Play()
 	end)
 end
 
--- Buton olusturucu
 local function btn(parent,txt,fn)
-	lo=lo+1
-	local b=Instance.new("TextButton")b.Text=txt b.Font=Enum.Font.GothamBold b.TextSize=11 b.TextColor3=Color3.fromRGB(220,220,235)b.BackgroundColor3=Color3.fromRGB(38,38,50)b.Size=UDim2.new(1,-16,0,28)b.Position=UDim2.new(0,8,0,0)b.LayoutOrder=lo b.AutoButtonColor=false b.BorderSizePixel=0 b.Parent=parent
+	local b=Instance.new("TextButton")
+	b.Text=txt
+	b.Font=Enum.Font.GothamBold
+	b.TextSize=11
+	b.TextColor3=Color3.fromRGB(210,210,228)
+	b.BackgroundColor3=Color3.fromRGB(30,30,38)
+	b.Size=UDim2.new(1,-16,0,28)
+	b.AutoButtonColor=false
+	b.BorderSizePixel=0
+	b.Parent=parent
 	Instance.new("UICorner",b).CornerRadius=UDim.new(0,5)
 	b.MouseButton1Click:Connect(fn)
-	b.MouseEnter:Connect(function()b.BackgroundColor3=Color3.fromRGB(200,50,80)end)
-	b.MouseLeave:Connect(function()b.BackgroundColor3=Color3.fromRGB(38,38,50)end)
+	b.MouseEnter:Connect(function() b.BackgroundColor3=Color3.fromRGB(200,50,80) end)
+	b.MouseLeave:Connect(function() b.BackgroundColor3=Color3.fromRGB(30,30,38) end)
 end
 
--- Info row
 local function irow(parent,l,r)
-	lo=lo+1
-	local row=Instance.new("Frame")row.BackgroundTransparency=1 row.Size=UDim2.new(1,0,0,26)row.LayoutOrder=lo row.Parent=parent
-	local lt=Instance.new("TextLabel")lt.Text=l lt.Font=Enum.Font.Gotham lt.TextSize=11 lt.TextColor3=Color3.fromRGB(90,90,110)lt.BackgroundTransparency=1 lt.Size=UDim2.new(0.5,0,1,0)lt.Position=UDim2.new(0,10,0,0)lt.TextXAlignment=Enum.TextXAlignment.Left lt.Parent=row
-	local rt=Instance.new("TextLabel")rt.Text=r rt.Font=Enum.Font.GothamBold rt.TextSize=11 rt.TextColor3=Color3.fromRGB(185,185,210)rt.BackgroundTransparency=1 rt.Size=UDim2.new(0.5,-10,1,0)rt.Position=UDim2.new(0.5,0,0,0)rt.TextXAlignment=Enum.TextXAlignment.Right rt.Parent=row
+	local row=Instance.new("Frame")
+	row.BackgroundTransparency=1
+	row.Size=UDim2.new(1,-16,0,26)
+	row.Parent=parent
+	local lt=Instance.new("TextLabel")
+	lt.Text=l lt.Font=Enum.Font.Gotham lt.TextSize=11
+	lt.TextColor3=Color3.fromRGB(80,80,100) lt.BackgroundTransparency=1
+	lt.Size=UDim2.new(0.5,0,1,0) lt.TextXAlignment=Enum.TextXAlignment.Left lt.Parent=row
+	local rt=Instance.new("TextLabel")
+	rt.Text=r rt.Font=Enum.Font.GothamBold rt.TextSize=11
+	rt.TextColor3=Color3.fromRGB(180,180,205) rt.BackgroundTransparency=1
+	rt.Size=UDim2.new(0.5,0,1,0) rt.Position=UDim2.new(0.5,0,0,0)
+	rt.TextXAlignment=Enum.TextXAlignment.Right rt.Parent=row
 end
+
+local function pad(parent)
+	local f=Instance.new("Frame")
+	f.BackgroundTransparency=1
+	f.Size=UDim2.new(1,0,0,8)
+	f.Parent=parent
+end
+
+local function addList(pg)
+	local ll=Instance.new("UIListLayout")
+	ll.FillDirection=Enum.FillDirection.Vertical
+	ll.Padding=UDim.new(0,4)
+	ll.SortOrder=Enum.SortOrder.LayoutOrder
+	ll.Parent=pg
+	local lp=Instance.new("UIPadding")
+	lp.PaddingTop=UDim.new(0,10)
+	lp.PaddingLeft=UDim.new(0,8)
+	lp.PaddingRight=UDim.new(0,8)
+	lp.Parent=pg
+end
+
+-- Tum sayfalara layout ekle
+for _,name in ipairs(TABS) do addList(pages[name]) end
 
 -- ===== LOBBY =====
 local lp=pages["Lobby"]
-local lc1=newCol(lp)
-local lc2=newCol(lp)
-lo=0
-local infoSec=sec(lc1,"Info")
-irow(infoSec,"Versiyon","PRO v6")
-irow(infoSec,"Oyun","Anime Crusaders X")
-irow(infoSec,"Oyuncu",p.Name)
-irow(infoSec,"Toggle","RightCtrl")
-local mapSec=sec(lc1,"Harita")
-tog(mapSec,"farm","Auto Join Map")
-btn(mapSec,"Oyunu Baslat",function()inv("request_start_game")end)
-btn(mapSec,"Lobye Don",function()inv("return_to_lobby")inv("leave_game")end)
-local sumSec=sec(lc2,"Summon")
-tog(sumSec,"summon","Auto Summon")
-btn(sumSec,"1x Summon",function()inv("summon")inv("summon_unit")end)
-btn(sumSec,"10x Summon",function()task.spawn(function()for i=1,10 do inv("summon")inv("summon_unit")task.wait(0.3)end end)end)
+pad(lp) sec(lp,"INFO")
+irow(lp,"Versiyon","PRO v6")
+irow(lp,"Oyun","Anime Crusaders X")
+irow(lp,"Oyuncu",p.Name)
+irow(lp,"Toggle","RightCtrl")
+pad(lp) sec(lp,"HARİTA")
+tog(lp,"farm","Auto Join Map")
+btn(lp,"Oyunu Baslat",function() inv("request_start_game") end)
+btn(lp,"Lobiye Don",function() inv("return_to_lobby") inv("leave_game") end)
+pad(lp) sec(lp,"SUMMON")
+tog(lp,"summon","Auto Summon")
+btn(lp,"1x Summon",function() inv("summon") inv("summon_unit") end)
+btn(lp,"10x Summon",function() task.spawn(function() for i=1,10 do inv("summon") inv("summon_unit") task.wait(0.3) end end) end)
 
 -- ===== GAMEPLAY =====
 local gp=pages["Gameplay"]
-local gc1=newCol(gp)
-local gc2=newCol(gp)
-lo=0
-local waveSec=sec(gc1,"Wave")
-tog(waveSec,"skip","Skip Wave Vote")
-btn(waveSec,"Wave Skip",function()inv("vote_wave_skip")end)
-local unitSec=sec(gc1,"Units")
-tog(unitSec,"upgrade","Auto Upgrade Units")
-btn(unitSec,"Hepsini Yukselt",function()
+pad(gp) sec(gp,"FARM")
+tog(gp,"farm","Auto Farm")
+btn(gp,"Manuel Farm",function() inv("start_farming") inv("farm_wave") end)
+pad(gp) sec(gp,"WAVE")
+tog(gp,"skip","Skip Wave Vote")
+btn(gp,"Wave Skip",function() inv("vote_wave_skip") end)
+pad(gp) sec(gp,"UNİTLER")
+tog(gp,"upgrade","Auto Upgrade Units")
+btn(gp,"Hepsini Yukselt",function()
 	task.spawn(function()
 		pcall(function()
 			local units=workspace:FindFirstChild("_UNITS")
-			if units then for _,u in ipairs(units:GetChildren())do inv("upgrade_unit_ingame")task.wait(0.1)end end
+			if units then for _,u in ipairs(units:GetChildren()) do inv("upgrade_unit_ingame") task.wait(0.1) end end
 		end)
 	end)
 end)
-btn(unitSec,"Tum Unitleri Sat",function()inv("sell_all_units")inv("sell_units")end)
-btn(unitSec,"En Iyi Uniti Yukselt",function()inv("upgrade_best_unit")inv("auto_upgrade")end)
-local farmSec=sec(gc2,"Farm")
-tog(farmSec,"farm","Auto Farm")
-btn(farmSec,"Manuel Farm",function()inv("start_farming")inv("farm_wave")end)
+btn(gp,"Tum Unitleri Sat",function() inv("sell_all_units") inv("sell_units") end)
 
 -- ===== AUTOPLAY =====
 local ap=pages["AutoPlay"]
-local ac1=newCol(ap)
-local ac2=newCol(ap)
-lo=0
-local autoSec=sec(ac1,"Oto Oyun")
-tog(autoSec,"farm","Auto Start Game")
-tog(autoSec,"skip","Auto Skip Wave")
-tog(autoSec,"upgrade","Auto Upgrade")
-tog(autoSec,"afk","Anti-AFK")
-local questSec=sec(ac2,"Gorevler")
-tog(questSec,"quest","Auto Claim Quests")
-tog(questSec,"milestone","Auto Claim Milestone")
+pad(ap) sec(ap,"OTO OYUN")
+tog(ap,"farm","Auto Start Game")
+tog(ap,"skip","Auto Skip Wave")
+tog(ap,"upgrade","Auto Upgrade")
+tog(ap,"afk","Anti-AFK")
+pad(ap) sec(ap,"GÖREVLER")
+tog(ap,"quest","Auto Claim Quests")
+tog(ap,"milestone","Auto Claim Milestone")
 
 -- ===== REWARDS =====
-local rp2=pages["Rewards"]
-local rc1=newCol(rp2)
-local rc2=newCol(rp2)
-lo=0
-local dailySec=sec(rc1,"Gunluk")
-tog(dailySec,"redeem","Auto Daily Reward")
-tog(dailySec,"spin","Auto Daily Spin")
-tog(dailySec,"playtime","Auto Playtime Rewards")
-tog(dailySec,"battlepass","Auto Battlepass")
-tog(dailySec,"index","Auto Claim Index")
-btn(dailySec,"Gunluk Odul Al",function()inv("claim_daily_reward")inv("login_rewards_claim")end)
-local claimSec=sec(rc2,"Toplu Al")
-btn(claimSec,"Tum Odulleri Al",function()
+local rp=pages["Rewards"]
+pad(rp) sec(rp,"OTOMATİK")
+tog(rp,"redeem","Auto Daily Reward")
+tog(rp,"spin","Auto Daily Spin")
+tog(rp,"playtime","Auto Playtime Rewards")
+tog(rp,"battlepass","Auto Battlepass")
+tog(rp,"index","Auto Claim Index")
+pad(rp) sec(rp,"TOPLU AL")
+btn(rp,"Tum Odulleri Al",function()
 	task.spawn(function()
-		for _,n in ipairs({"claim_daily_reward","redeem_all_quests","claim_battlepass_rewards","events_claim","claim_all_index","ClaimMilestone","ClaimGroupRewards","claim_free_rewards","login_rewards_claim","daily_spin","playtime_rewards_claim","event_pass_claim","claim_guidebook","claim_release_rewards"})do
-			inv(n)task.wait(0.2)
+		for _,n in ipairs({"claim_daily_reward","redeem_all_quests","claim_battlepass_rewards","events_claim","claim_all_index","ClaimMilestone","ClaimGroupRewards","claim_free_rewards","login_rewards_claim","daily_spin","playtime_rewards_claim"}) do
+			inv(n) task.wait(0.2)
 		end
 	end)
 end)
-btn(claimSec,"Quest Odullerini Al",function()inv("redeem_all_quests")inv("claim_all_quests")end)
-btn(claimSec,"Battlepass Al",function()inv("claim_battlepass_rewards")inv("battlepass_claim_all")end)
-btn(claimSec,"Daily Spin",function()inv("daily_spin")inv("spin_wheel")end)
-btn(claimSec,"Milestone Al",function()inv("ClaimMilestone")inv("claim_milestone")end)
+btn(rp,"Gunluk Odul",function() inv("claim_daily_reward") inv("login_rewards_claim") end)
+btn(rp,"Quest Odulleri",function() inv("redeem_all_quests") inv("claim_all_quests") end)
+btn(rp,"Battlepass",function() inv("claim_battlepass_rewards") end)
+btn(rp,"Daily Spin",function() inv("daily_spin") inv("spin_wheel") end)
+btn(rp,"Milestone",function() inv("ClaimMilestone") inv("claim_milestone") end)
 
 -- ===== SETTINGS =====
 local sp=pages["Settings"]
-local sc1=newCol(sp)
-local sc2=newCol(sp)
-lo=0
-local infoSec2=sec(sc1,"Bilgi")
-irow(infoSec2,"Versiyon","PRO v6")
-irow(infoSec2,"Oyun","Anime Crusaders X")
-irow(infoSec2,"Oyuncu",p.Name)
-irow(infoSec2,"Toggle Key","RightCtrl")
-local actSec=sec(sc2,"Islemler")
-btn(actSec,"GUI Kapat",function()win.Visible=false end)
-btn(actSec,"Karakteri Resetle",function()p.Character:BreakJoints()end)
-btn(actSec,"Tum Toggle Kapat",function()for k in pairs(cfg)do cfg[k]=false end end)
+pad(sp) sec(sp,"BİLGİ")
+irow(sp,"Versiyon","PRO v6")
+irow(sp,"Oyuncu",p.Name)
+irow(sp,"Toggle","RightCtrl")
+pad(sp) sec(sp,"İŞLEMLER")
+btn(sp,"GUI Kapat",function() win.Visible=false end)
+btn(sp,"Karakteri Resetle",function() p.Character:BreakJoints() end)
+btn(sp,"Tum Toggle Kapat",function() for k in pairs(cfg) do cfg[k]=false end end)
 
--- RCtrl toggle
-UIS.InputBegan:Connect(function(i,gp2)if gp2 then return end;if i.KeyCode==Enum.KeyCode.RightControl then win.Visible=not win.Visible end end)
+-- RCtrl
+UIS.InputBegan:Connect(function(i,gp2)
+	if gp2 then return end
+	if i.KeyCode==Enum.KeyCode.RightControl then win.Visible=not win.Visible end
+end)
 
 sw("Lobby")
 
--- Background loops
-task.spawn(function()while task.wait(5)do
-	if cfg.upgrade then pcall(function()local u=workspace:FindFirstChild("_UNITS")if u then for _,v in ipairs(u:GetChildren())do inv("upgrade_unit_ingame")task.wait(0.1)end end end)end
+-- Loops
+task.spawn(function() while task.wait(5) do
+	if cfg.upgrade then pcall(function() local u=workspace:FindFirstChild("_UNITS") if u then for _,v in ipairs(u:GetChildren()) do inv("upgrade_unit_ingame") task.wait(0.1) end end end) end
 end end)
-task.spawn(function()while task.wait(60)do
-	if cfg.afk then pcall(function()local V=game:GetService("VirtualUser")V:CaptureController()V:ClickButton2(Vector2.new(0,0))end)end
+task.spawn(function() while task.wait(60) do
+	if cfg.afk then pcall(function() local V=game:GetService("VirtualUser") V:CaptureController() V:ClickButton2(Vector2.new(0,0)) end) end
 end end)
-task.spawn(function()while task.wait(25)do
-	if cfg.redeem then inv("redeem_all_quests")inv("claim_daily_reward")end
-	if cfg.spin then inv("daily_spin")inv("spin_wheel")end
-	if cfg.quest then inv("claim_all_quests")inv("redeem_all_quests")end
-	if cfg.milestone then inv("ClaimMilestone")inv("claim_milestone")end
-	if cfg.battlepass then inv("claim_battlepass_rewards")end
-	if cfg.index then inv("claim_all_index")end
-	if cfg.playtime then inv("playtime_rewards_claim")end
+task.spawn(function() while task.wait(25) do
+	if cfg.redeem then inv("redeem_all_quests") inv("claim_daily_reward") end
+	if cfg.spin then inv("daily_spin") end
+	if cfg.quest then inv("claim_all_quests") end
+	if cfg.milestone then inv("ClaimMilestone") end
+	if cfg.battlepass then inv("claim_battlepass_rewards") end
+	if cfg.index then inv("claim_all_index") end
+	if cfg.playtime then inv("playtime_rewards_claim") end
 end end)
-task.spawn(function()while task.wait(30)do
-	if cfg.summon then inv("summon")inv("summon_unit")end
+task.spawn(function() while task.wait(30) do
+	if cfg.summon then inv("summon") inv("summon_unit") end
 end end)
 pcall(function()
-	local e=RS:FindFirstChild("endpoints")if not e then return end
-	local s=e:FindFirstChild("server_to_client")if not s then return end
+	local e=RS:FindFirstChild("endpoints") if not e then return end
+	local s=e:FindFirstChild("server_to_client") if not s then return end
 	local gf=s:FindFirstChild("game_finished")
-	if gf then gf.OnClientEvent:Connect(function()task.wait(2)
-		if cfg.farm then inv("request_start_game")end
-		if cfg.redeem then inv("redeem_all_quests")inv("claim_daily_reward")end
-		if cfg.quest then inv("claim_all_quests")end
-	end)end
+	if gf then gf.OnClientEvent:Connect(function() task.wait(2)
+		if cfg.farm then inv("request_start_game") end
+		if cfg.redeem then inv("redeem_all_quests") inv("claim_daily_reward") end
+	end) end
 	local ws=s:FindFirstChild("wave_started")
-	if ws then ws.OnClientEvent:Connect(function()if cfg.skip then task.wait(0.5)inv("vote_wave_skip")end end)end
+	if ws then ws.OnClientEvent:Connect(function() if cfg.skip then task.wait(0.5) inv("vote_wave_skip") end end) end
 end)
-pcall(function()game:GetService("StarterGui"):SetCore("SendNotification",{Title="Maysu Hub",Text="v6 PRO Aktif! RCtrl=toggle",Duration=4})end)
+pcall(function() game:GetService("StarterGui"):SetCore("SendNotification",{Title="Maysu Hub",Text="v6 PRO Aktif!",Duration=4}) end)
