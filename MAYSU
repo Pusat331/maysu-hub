@@ -16,11 +16,11 @@ local function inv(n)
 	end)
 end
 
-pcall(function() game:GetService("CoreGui"):FindFirstChild("MH3"):Destroy() end)
-pcall(function() p.PlayerGui:FindFirstChild("MH3"):Destroy() end)
+pcall(function() game:GetService("CoreGui"):FindFirstChild("MH4"):Destroy() end)
+pcall(function() p.PlayerGui:FindFirstChild("MH4"):Destroy() end)
 
 local sg=Instance.new("ScreenGui")
-sg.Name="MH3"
+sg.Name="MH4"
 sg.ResetOnSpawn=false
 sg.DisplayOrder=999
 local ok=pcall(function() sg.Parent=game:GetService("CoreGui") end)
@@ -30,105 +30,158 @@ if not ok then sg.Parent=p.PlayerGui end
 local win=Instance.new("Frame")
 win.Size=UDim2.new(0,680,0,440)
 win.Position=UDim2.new(0.5,-340,0.5,-220)
-win.BackgroundColor3=Color3.fromRGB(20,20,24)
+win.BackgroundColor3=Color3.fromRGB(18,18,22)
 win.BorderSizePixel=0
 win.ClipsDescendants=true
 win.Parent=sg
-Instance.new("UICorner",win).CornerRadius=UDim.new(0,8)
+Instance.new("UICorner",win).CornerRadius=UDim.new(0,14)
 
--- Sol sidebar (180px)
+-- Parlak kenar efekti
+local border=Instance.new("UIStroke")
+border.Color=Color3.fromRGB(200,50,80)
+border.Thickness=1
+border.Transparency=0.7
+border.Parent=win
+
+-- Sol sidebar
 local sidebar=Instance.new("Frame")
-sidebar.Size=UDim2.new(0,180,1,0)
-sidebar.BackgroundColor3=Color3.fromRGB(16,16,20)
+sidebar.Size=UDim2.new(0,185,1,0)
+sidebar.BackgroundColor3=Color3.fromRGB(14,14,18)
 sidebar.BorderSizePixel=0
 sidebar.Parent=win
+Instance.new("UICorner",sidebar).CornerRadius=UDim.new(0,14)
 
--- Sidebar sag cizgi
+-- Sidebar sag taraf kare yap (sadece sol yuvarlatilsin)
+local sbfix=Instance.new("Frame")
+sbfix.Size=UDim2.new(0,14,1,0)
+sbfix.Position=UDim2.new(1,-14,0,0)
+sbfix.BackgroundColor3=Color3.fromRGB(14,14,18)
+sbfix.BorderSizePixel=0
+sbfix.Parent=sidebar
+
 local sdiv=Instance.new("Frame")
 sdiv.Size=UDim2.new(0,1,1,0)
 sdiv.Position=UDim2.new(1,0,0,0)
-sdiv.BackgroundColor3=Color3.fromRGB(32,32,38)
+sdiv.BackgroundColor3=Color3.fromRGB(30,30,38)
 sdiv.BorderSizePixel=0
 sdiv.Parent=sidebar
 
--- Logo
-local logo=Instance.new("TextLabel")
-logo.Text="Maysu Hub"
-logo.Font=Enum.Font.GothamBold
-logo.TextSize=15
-logo.TextColor3=Color3.fromRGB(230,230,240)
-logo.BackgroundTransparency=1
-logo.Position=UDim2.new(0,0,0,16)
-logo.Size=UDim2.new(1,0,0,22)
-logo.TextXAlignment=Enum.TextXAlignment.Center
-logo.Parent=sidebar
+-- LOGO alani
+local logoArea=Instance.new("Frame")
+logoArea.Size=UDim2.new(1,0,0,72)
+logoArea.BackgroundTransparency=1
+logoArea.Parent=sidebar
 
-local ver=Instance.new("TextLabel")
-ver.Text="v6 PRO"
-ver.Font=Enum.Font.GothamBold
-ver.TextSize=9
-ver.TextColor3=Color3.fromRGB(200,50,80)
-ver.BackgroundTransparency=1
-ver.Position=UDim2.new(0,0,0,38)
-ver.Size=UDim2.new(1,0,0,14)
-ver.TextXAlignment=Enum.TextXAlignment.Center
-ver.Parent=sidebar
+local logoTxt=Instance.new("TextLabel")
+logoTxt.Text="MAYSU"
+logoTxt.Font=Enum.Font.GothamBold
+logoTxt.TextSize=20
+logoTxt.TextColor3=Color3.fromRGB(235,235,245)
+logoTxt.BackgroundTransparency=1
+logoTxt.Position=UDim2.new(0,0,0,14)
+logoTxt.Size=UDim2.new(1,0,0,26)
+logoTxt.TextXAlignment=Enum.TextXAlignment.Center
+logoTxt.Parent=logoArea
 
--- Ayrac
-local sep=Instance.new("Frame")
-sep.Size=UDim2.new(1,-24,0,1)
-sep.Position=UDim2.new(0,12,0,60)
-sep.BackgroundColor3=Color3.fromRGB(32,32,38)
-sep.BorderSizePixel=0
-sep.Parent=sidebar
+local hubTxt=Instance.new("TextLabel")
+hubTxt.Text="HUB  •  v7"
+hubTxt.Font=Enum.Font.Gotham
+hubTxt.TextSize=9
+hubTxt.TextColor3=Color3.fromRGB(200,50,80)
+hubTxt.BackgroundTransparency=1
+hubTxt.Position=UDim2.new(0,0,0,38)
+hubTxt.Size=UDim2.new(1,0,0,14)
+hubTxt.TextXAlignment=Enum.TextXAlignment.Center
+hubTxt.Parent=logoArea
+
+-- Logo alt cizgi
+local lsep=Instance.new("Frame")
+lsep.Size=UDim2.new(1,-28,0,1)
+lsep.Position=UDim2.new(0,14,0,58)
+lsep.BackgroundColor3=Color3.fromRGB(30,30,38)
+lsep.BorderSizePixel=0
+lsep.Parent=sidebar
 
 -- Sag icerik
 local ct=Instance.new("Frame")
-ct.Size=UDim2.new(1,-180,1,0)
-ct.Position=UDim2.new(0,180,0,0)
-ct.BackgroundColor3=Color3.fromRGB(20,20,24)
+ct.Size=UDim2.new(1,-185,1,0)
+ct.Position=UDim2.new(0,185,0,0)
+ct.BackgroundColor3=Color3.fromRGB(18,18,22)
 ct.BorderSizePixel=0
 ct.Parent=win
 
 -- Ust bar
 local topbar=Instance.new("Frame")
-topbar.Size=UDim2.new(1,0,0,42)
-topbar.BackgroundColor3=Color3.fromRGB(16,16,20)
+topbar.Size=UDim2.new(1,0,0,46)
+topbar.BackgroundColor3=Color3.fromRGB(14,14,18)
 topbar.BorderSizePixel=0
 topbar.Parent=ct
 
-local tbdiv=Instance.new("Frame")
-tbdiv.Size=UDim2.new(1,0,0,1)
-tbdiv.Position=UDim2.new(0,0,1,-1)
-tbdiv.BackgroundColor3=Color3.fromRGB(32,32,38)
-tbdiv.BorderSizePixel=0
-tbdiv.Parent=topbar
+local tbbot=Instance.new("Frame")
+tbbot.Size=UDim2.new(1,0,0,1)
+tbbot.Position=UDim2.new(0,0,1,-1)
+tbbot.BackgroundColor3=Color3.fromRGB(30,30,38)
+tbbot.BorderSizePixel=0
+tbbot.Parent=topbar
 
--- Baslik (sag panelde)
+-- Sayfa baslik
 local pagetitle=Instance.new("TextLabel")
 pagetitle.Text="Lobby"
 pagetitle.Font=Enum.Font.GothamBold
 pagetitle.TextSize=13
 pagetitle.TextColor3=Color3.fromRGB(220,220,235)
 pagetitle.BackgroundTransparency=1
-pagetitle.Position=UDim2.new(0,14,0,0)
+pagetitle.Position=UDim2.new(0,16,0,0)
 pagetitle.Size=UDim2.new(0.5,0,1,0)
 pagetitle.TextXAlignment=Enum.TextXAlignment.Left
 pagetitle.Parent=topbar
 
--- Kapat
-local xb=Instance.new("TextButton")
-xb.Text="✕"
-xb.Font=Enum.Font.GothamBold
-xb.TextSize=13
-xb.TextColor3=Color3.fromRGB(80,80,100)
-xb.BackgroundTransparency=1
-xb.Size=UDim2.new(0,38,1,0)
-xb.Position=UDim2.new(1,-38,0,0)
-xb.Parent=topbar
-xb.MouseButton1Click:Connect(function() win.Visible=false end)
-xb.MouseEnter:Connect(function() xb.TextColor3=Color3.fromRGB(220,60,60) end)
-xb.MouseLeave:Connect(function() xb.TextColor3=Color3.fromRGB(80,80,100) end)
+-- Minimize butonu
+local minBtn=Instance.new("TextButton")
+minBtn.Text="—"
+minBtn.Font=Enum.Font.GothamBold
+minBtn.TextSize=14
+minBtn.TextColor3=Color3.fromRGB(80,80,105)
+minBtn.BackgroundColor3=Color3.fromRGB(28,28,36)
+minBtn.Size=UDim2.new(0,28,0,28)
+minBtn.Position=UDim2.new(1,-68,0.5,-14)
+minBtn.BorderSizePixel=0
+minBtn.AutoButtonColor=false
+minBtn.Parent=topbar
+Instance.new("UICorner",minBtn).CornerRadius=UDim.new(0,8)
+
+-- Kapat butonu
+local closeBtn=Instance.new("TextButton")
+closeBtn.Text="✕"
+closeBtn.Font=Enum.Font.GothamBold
+closeBtn.TextSize=12
+closeBtn.TextColor3=Color3.fromRGB(80,80,105)
+closeBtn.BackgroundColor3=Color3.fromRGB(28,28,36)
+closeBtn.Size=UDim2.new(0,28,0,28)
+closeBtn.Position=UDim2.new(1,-34,0.5,-14)
+closeBtn.BorderSizePixel=0
+closeBtn.AutoButtonColor=false
+closeBtn.Parent=topbar
+Instance.new("UICorner",closeBtn).CornerRadius=UDim.new(0,8)
+
+local minimized=false
+local fullH=440
+local miniH=46
+
+minBtn.MouseButton1Click:Connect(function()
+	minimized=not minimized
+	TS:Create(win,TweenInfo.new(0.2,Enum.EasingStyle.Quart),{Size=minimized and UDim2.new(0,680,0,miniH) or UDim2.new(0,680,0,fullH)}):Play()
+	minBtn.Text=minimized and "□" or "—"
+end)
+minBtn.MouseEnter:Connect(function() TS:Create(minBtn,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(40,40,55)}):Play() end)
+minBtn.MouseLeave:Connect(function() TS:Create(minBtn,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(28,28,36)}):Play() end)
+
+closeBtn.MouseButton1Click:Connect(function()
+	TS:Create(win,TweenInfo.new(0.15,Enum.EasingStyle.Quart),{Size=UDim2.new(0,680,0,0)}):Play()
+	task.wait(0.16) win.Visible=false win.Size=UDim2.new(0,680,0,440)
+end)
+closeBtn.MouseEnter:Connect(function() TS:Create(closeBtn,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(180,40,60),TextColor3=Color3.fromRGB(255,255,255)}):Play() end)
+closeBtn.MouseLeave:Connect(function() TS:Create(closeBtn,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(28,28,36),TextColor3=Color3.fromRGB(80,80,105)}):Play() end)
 
 -- Drag
 local dr,ds,wp=false,nil,nil
@@ -152,32 +205,42 @@ local TABS={"Lobby","Gameplay","AutoPlay","Rewards","Settings"}
 local pages={}
 local tbs={}
 
+-- Tab aktif indicator (kayan)
+local tabInd=Instance.new("Frame")
+tabInd.Size=UDim2.new(1,-20,0,34)
+tabInd.Position=UDim2.new(0,10,0,66)
+tabInd.BackgroundColor3=Color3.fromRGB(26,26,34)
+tabInd.BorderSizePixel=0
+tabInd.Parent=sidebar
+Instance.new("UICorner",tabInd).CornerRadius=UDim.new(0,8)
+
 local function sw(key)
 	pagetitle.Text=key
 	for k,pg in pairs(pages) do pg.Visible=(k==key) end
-	for k,tb in pairs(tbs) do
-		local on=(k==key)
-		tb.TextColor3=on and Color3.fromRGB(230,230,245) or Color3.fromRGB(70,70,90)
-		tb.BackgroundTransparency=on and 0 or 1
-		local ind=tb:FindFirstChild("Ind")
-		if ind then ind.Visible=on end
+	for i,name in ipairs(TABS) do
+		local tb=tbs[name]
+		if not tb then continue end
+		local on=(name==key)
+		TS:Create(tb,TweenInfo.new(0.1),{TextColor3=on and Color3.fromRGB(230,230,245) or Color3.fromRGB(65,65,88)}):Play()
+		if on then
+			TS:Create(tabInd,TweenInfo.new(0.18,Enum.EasingStyle.Quart),{Position=UDim2.new(0,10,0,66+(i-1)*40)}):Play()
+		end
 	end
 end
 
 for i,name in ipairs(TABS) do
 	local tb=Instance.new("TextButton")
-	tb.Size=UDim2.new(1,-12,0,34)
-	tb.Position=UDim2.new(0,6,0,70+(i-1)*38)
+	tb.Size=UDim2.new(1,-20,0,34)
+	tb.Position=UDim2.new(0,10,0,66+(i-1)*40)
 	tb.Text="  "..name
 	tb.Font=Enum.Font.GothamMedium
 	tb.TextSize=12
-	tb.TextColor3=Color3.fromRGB(70,70,90)
-	tb.BackgroundColor3=Color3.fromRGB(26,26,32)
+	tb.TextColor3=Color3.fromRGB(65,65,88)
 	tb.BackgroundTransparency=1
 	tb.BorderSizePixel=0
 	tb.TextXAlignment=Enum.TextXAlignment.Left
+	tb.ZIndex=2
 	tb.Parent=sidebar
-	Instance.new("UICorner",tb).CornerRadius=UDim.new(0,6)
 
 	local ind=Instance.new("Frame")
 	ind.Name="Ind"
@@ -192,50 +255,70 @@ for i,name in ipairs(TABS) do
 	tb.MouseButton1Click:Connect(function() sw(name) end)
 	tbs[name]=tb
 
-	-- Sayfa
 	local pg=Instance.new("ScrollingFrame")
 	pg.Name=name
-	pg.Size=UDim2.new(1,0,1,-42)
-	pg.Position=UDim2.new(0,0,0,42)
+	pg.Size=UDim2.new(1,0,1,-46)
+	pg.Position=UDim2.new(0,0,0,46)
 	pg.BackgroundTransparency=1
 	pg.BorderSizePixel=0
 	pg.ScrollBarThickness=3
 	pg.ScrollBarImageColor3=Color3.fromRGB(200,50,80)
-	pg.CanvasSize=UDim2.new(0,0,0,800)
+	pg.CanvasSize=UDim2.new(0,0,0,900)
 	pg.ScrollingDirection=Enum.ScrollingDirection.Y
 	pg.Visible=false
 	pg.Parent=ct
+
+	local ll=Instance.new("UIListLayout")
+	ll.FillDirection=Enum.FillDirection.Vertical
+	ll.Padding=UDim.new(0,4)
+	ll.SortOrder=Enum.SortOrder.LayoutOrder
+	ll.Parent=pg
+
+	local lp=Instance.new("UIPadding")
+	lp.PaddingTop=UDim.new(0,10)
+	lp.PaddingLeft=UDim.new(0,10)
+	lp.PaddingRight=UDim.new(0,10)
+	lp.Parent=pg
+
 	pages[name]=pg
 end
 
--- Yardimci fonksiyonlar
+-- Yardimci: Section baslik
 local function sec(parent,txt)
 	local f=Instance.new("Frame")
 	f.BackgroundTransparency=1
-	f.Size=UDim2.new(1,-16,0,28)
+	f.Size=UDim2.new(1,-4,0,24)
 	f.Parent=parent
 	local t=Instance.new("TextLabel")
 	t.Text=txt
 	t.Font=Enum.Font.GothamBold
-	t.TextSize=10
+	t.TextSize=9
 	t.TextColor3=Color3.fromRGB(200,50,80)
 	t.BackgroundTransparency=1
 	t.Size=UDim2.new(1,0,1,0)
-	t.Position=UDim2.new(0,0,0,0)
 	t.TextXAlignment=Enum.TextXAlignment.Left
 	t.Parent=f
 end
 
+-- Yardimci: Bosluk
+local function pad(parent,h)
+	local f=Instance.new("Frame")
+	f.BackgroundTransparency=1
+	f.Size=UDim2.new(1,0,0,h or 4)
+	f.Parent=parent
+end
+
+-- Yardimci: Toggle
 local function tog(parent,key,lbl)
 	local row=Instance.new("Frame")
 	row.BackgroundTransparency=1
-	row.Size=UDim2.new(1,-16,0,32)
+	row.Size=UDim2.new(1,-4,0,32)
 	row.Parent=parent
 
 	local dv=Instance.new("Frame")
 	dv.Size=UDim2.new(1,0,0,1)
 	dv.Position=UDim2.new(0,0,1,-1)
-	dv.BackgroundColor3=Color3.fromRGB(28,28,34)
+	dv.BackgroundColor3=Color3.fromRGB(26,26,32)
 	dv.BorderSizePixel=0
 	dv.Parent=row
 
@@ -243,28 +326,28 @@ local function tog(parent,key,lbl)
 	lb.Text=lbl
 	lb.Font=Enum.Font.GothamMedium
 	lb.TextSize=11
-	lb.TextColor3=Color3.fromRGB(175,175,200)
+	lb.TextColor3=Color3.fromRGB(170,170,196)
 	lb.BackgroundTransparency=1
-	lb.Position=UDim2.new(0,0,0,0)
-	lb.Size=UDim2.new(1,-50,1,0)
+	lb.Position=UDim2.new(0,2,0,0)
+	lb.Size=UDim2.new(1,-52,1,0)
 	lb.TextXAlignment=Enum.TextXAlignment.Left
 	lb.Parent=row
 
 	local pill=Instance.new("Frame")
-	pill.Size=UDim2.new(0,32,0,16)
-	pill.Position=UDim2.new(1,-38,0.5,-8)
-	pill.BackgroundColor3=Color3.fromRGB(38,38,50)
+	pill.Size=UDim2.new(0,34,0,18)
+	pill.Position=UDim2.new(1,-38,0.5,-9)
+	pill.BackgroundColor3=Color3.fromRGB(32,32,42)
 	pill.BorderSizePixel=0
 	pill.Parent=row
-	Instance.new("UICorner",pill).CornerRadius=UDim.new(0,8)
+	Instance.new("UICorner",pill).CornerRadius=UDim.new(0,9)
 
 	local th=Instance.new("Frame")
-	th.Size=UDim2.new(0,12,0,12)
-	th.Position=UDim2.new(0,2,0.5,-6)
-	th.BackgroundColor3=Color3.fromRGB(160,160,185)
+	th.Size=UDim2.new(0,14,0,14)
+	th.Position=UDim2.new(0,2,0.5,-7)
+	th.BackgroundColor3=Color3.fromRGB(150,150,175)
 	th.BorderSizePixel=0
 	th.Parent=pill
-	Instance.new("UICorner",th).CornerRadius=UDim.new(0,6)
+	Instance.new("UICorner",th).CornerRadius=UDim.new(0,7)
 
 	local ht=Instance.new("TextButton")
 	ht.Size=UDim2.new(1,0,1,0)
@@ -274,92 +357,76 @@ local function tog(parent,key,lbl)
 	ht.MouseButton1Click:Connect(function()
 		cfg[key]=not cfg[key]
 		local on=cfg[key]
-		TS:Create(pill,TweenInfo.new(0.12),{BackgroundColor3=on and Color3.fromRGB(200,50,80) or Color3.fromRGB(38,38,50)}):Play()
-		TS:Create(th,TweenInfo.new(0.12),{Position=on and UDim2.new(1,-14,0.5,-6) or UDim2.new(0,2,0.5,-6)}):Play()
+		TS:Create(pill,TweenInfo.new(0.15,Enum.EasingStyle.Quart),{BackgroundColor3=on and Color3.fromRGB(200,50,80) or Color3.fromRGB(32,32,42)}):Play()
+		TS:Create(th,TweenInfo.new(0.15,Enum.EasingStyle.Quart),{Position=on and UDim2.new(1,-16,0.5,-7) or UDim2.new(0,2,0.5,-7),BackgroundColor3=on and Color3.fromRGB(255,255,255) or Color3.fromRGB(150,150,175)}):Play()
 	end)
 end
 
+-- Yardimci: Buton
 local function btn(parent,txt,fn)
 	local b=Instance.new("TextButton")
 	b.Text=txt
 	b.Font=Enum.Font.GothamBold
 	b.TextSize=11
-	b.TextColor3=Color3.fromRGB(210,210,228)
-	b.BackgroundColor3=Color3.fromRGB(30,30,38)
-	b.Size=UDim2.new(1,-16,0,28)
+	b.TextColor3=Color3.fromRGB(205,205,225)
+	b.BackgroundColor3=Color3.fromRGB(26,26,34)
+	b.Size=UDim2.new(1,-4,0,30)
 	b.AutoButtonColor=false
 	b.BorderSizePixel=0
 	b.Parent=parent
-	Instance.new("UICorner",b).CornerRadius=UDim.new(0,5)
-	b.MouseButton1Click:Connect(fn)
-	b.MouseEnter:Connect(function() b.BackgroundColor3=Color3.fromRGB(200,50,80) end)
-	b.MouseLeave:Connect(function() b.BackgroundColor3=Color3.fromRGB(30,30,38) end)
+	Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
+
+	b.MouseButton1Click:Connect(function()
+		TS:Create(b,TweenInfo.new(0.08),{BackgroundColor3=Color3.fromRGB(200,50,80)}):Play()
+		task.delay(0.15,function() TS:Create(b,TweenInfo.new(0.12),{BackgroundColor3=Color3.fromRGB(26,26,34)}):Play() end)
+		fn()
+	end)
+	b.MouseEnter:Connect(function() TS:Create(b,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(34,34,46)}):Play() end)
+	b.MouseLeave:Connect(function() TS:Create(b,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(26,26,34)}):Play() end)
 end
 
+-- Yardimci: Info satiri
 local function irow(parent,l,r)
 	local row=Instance.new("Frame")
 	row.BackgroundTransparency=1
-	row.Size=UDim2.new(1,-16,0,26)
+	row.Size=UDim2.new(1,-4,0,26)
 	row.Parent=parent
 	local lt=Instance.new("TextLabel")
 	lt.Text=l lt.Font=Enum.Font.Gotham lt.TextSize=11
-	lt.TextColor3=Color3.fromRGB(80,80,100) lt.BackgroundTransparency=1
+	lt.TextColor3=Color3.fromRGB(70,70,92) lt.BackgroundTransparency=1
 	lt.Size=UDim2.new(0.5,0,1,0) lt.TextXAlignment=Enum.TextXAlignment.Left lt.Parent=row
 	local rt=Instance.new("TextLabel")
 	rt.Text=r rt.Font=Enum.Font.GothamBold rt.TextSize=11
-	rt.TextColor3=Color3.fromRGB(180,180,205) rt.BackgroundTransparency=1
+	rt.TextColor3=Color3.fromRGB(175,175,200) rt.BackgroundTransparency=1
 	rt.Size=UDim2.new(0.5,0,1,0) rt.Position=UDim2.new(0.5,0,0,0)
 	rt.TextXAlignment=Enum.TextXAlignment.Right rt.Parent=row
 end
 
-local function pad(parent)
-	local f=Instance.new("Frame")
-	f.BackgroundTransparency=1
-	f.Size=UDim2.new(1,0,0,8)
-	f.Parent=parent
-end
-
-local function addList(pg)
-	local ll=Instance.new("UIListLayout")
-	ll.FillDirection=Enum.FillDirection.Vertical
-	ll.Padding=UDim.new(0,4)
-	ll.SortOrder=Enum.SortOrder.LayoutOrder
-	ll.Parent=pg
-	local lp=Instance.new("UIPadding")
-	lp.PaddingTop=UDim.new(0,10)
-	lp.PaddingLeft=UDim.new(0,8)
-	lp.PaddingRight=UDim.new(0,8)
-	lp.Parent=pg
-end
-
--- Tum sayfalara layout ekle
-for _,name in ipairs(TABS) do addList(pages[name]) end
-
 -- ===== LOBBY =====
 local lp=pages["Lobby"]
-pad(lp) sec(lp,"INFO")
-irow(lp,"Versiyon","PRO v6")
+sec(lp,"INFO") pad(lp,2)
+irow(lp,"Versiyon","PRO v7")
 irow(lp,"Oyun","Anime Crusaders X")
 irow(lp,"Oyuncu",p.Name)
 irow(lp,"Toggle","RightCtrl")
-pad(lp) sec(lp,"HARİTA")
+pad(lp,6) sec(lp,"HARİTA") pad(lp,2)
 tog(lp,"farm","Auto Join Map")
 btn(lp,"Oyunu Baslat",function() inv("request_start_game") end)
 btn(lp,"Lobiye Don",function() inv("return_to_lobby") inv("leave_game") end)
-pad(lp) sec(lp,"SUMMON")
+pad(lp,6) sec(lp,"SUMMON") pad(lp,2)
 tog(lp,"summon","Auto Summon")
 btn(lp,"1x Summon",function() inv("summon") inv("summon_unit") end)
 btn(lp,"10x Summon",function() task.spawn(function() for i=1,10 do inv("summon") inv("summon_unit") task.wait(0.3) end end) end)
 
 -- ===== GAMEPLAY =====
 local gp=pages["Gameplay"]
-pad(gp) sec(gp,"FARM")
+sec(gp,"FARM") pad(gp,2)
 tog(gp,"farm","Auto Farm")
 btn(gp,"Manuel Farm",function() inv("start_farming") inv("farm_wave") end)
-pad(gp) sec(gp,"WAVE")
+pad(gp,6) sec(gp,"WAVE") pad(gp,2)
 tog(gp,"skip","Skip Wave Vote")
 btn(gp,"Wave Skip",function() inv("vote_wave_skip") end)
-pad(gp) sec(gp,"UNİTLER")
+pad(gp,6) sec(gp,"UNİTLER") pad(gp,2)
 tog(gp,"upgrade","Auto Upgrade Units")
 btn(gp,"Hepsini Yukselt",function()
 	task.spawn(function()
@@ -373,24 +440,24 @@ btn(gp,"Tum Unitleri Sat",function() inv("sell_all_units") inv("sell_units") end
 
 -- ===== AUTOPLAY =====
 local ap=pages["AutoPlay"]
-pad(ap) sec(ap,"OTO OYUN")
+sec(ap,"OTO OYUN") pad(ap,2)
 tog(ap,"farm","Auto Start Game")
 tog(ap,"skip","Auto Skip Wave")
 tog(ap,"upgrade","Auto Upgrade")
 tog(ap,"afk","Anti-AFK")
-pad(ap) sec(ap,"GÖREVLER")
+pad(ap,6) sec(ap,"GÖREVLER") pad(ap,2)
 tog(ap,"quest","Auto Claim Quests")
 tog(ap,"milestone","Auto Claim Milestone")
 
 -- ===== REWARDS =====
 local rp=pages["Rewards"]
-pad(rp) sec(rp,"OTOMATİK")
+sec(rp,"OTOMATİK") pad(rp,2)
 tog(rp,"redeem","Auto Daily Reward")
 tog(rp,"spin","Auto Daily Spin")
 tog(rp,"playtime","Auto Playtime Rewards")
 tog(rp,"battlepass","Auto Battlepass")
 tog(rp,"index","Auto Claim Index")
-pad(rp) sec(rp,"TOPLU AL")
+pad(rp,6) sec(rp,"TOPLU AL") pad(rp,2)
 btn(rp,"Tum Odulleri Al",function()
 	task.spawn(function()
 		for _,n in ipairs({"claim_daily_reward","redeem_all_quests","claim_battlepass_rewards","events_claim","claim_all_index","ClaimMilestone","ClaimGroupRewards","claim_free_rewards","login_rewards_claim","daily_spin","playtime_rewards_claim"}) do
@@ -406,19 +473,28 @@ btn(rp,"Milestone",function() inv("ClaimMilestone") inv("claim_milestone") end)
 
 -- ===== SETTINGS =====
 local sp=pages["Settings"]
-pad(sp) sec(sp,"BİLGİ")
-irow(sp,"Versiyon","PRO v6")
+sec(sp,"BİLGİ") pad(sp,2)
+irow(sp,"Versiyon","PRO v7")
 irow(sp,"Oyuncu",p.Name)
 irow(sp,"Toggle","RightCtrl")
-pad(sp) sec(sp,"İŞLEMLER")
-btn(sp,"GUI Kapat",function() win.Visible=false end)
+pad(sp,6) sec(sp,"İŞLEMLER") pad(sp,2)
+btn(sp,"GUI Kapat",function()
+	TS:Create(win,TweenInfo.new(0.15,Enum.EasingStyle.Quart),{Size=UDim2.new(0,680,0,0)}):Play()
+	task.wait(0.16) win.Visible=false win.Size=UDim2.new(0,680,0,440)
+end)
 btn(sp,"Karakteri Resetle",function() p.Character:BreakJoints() end)
 btn(sp,"Tum Toggle Kapat",function() for k in pairs(cfg) do cfg[k]=false end end)
 
 -- RCtrl
 UIS.InputBegan:Connect(function(i,gp2)
 	if gp2 then return end
-	if i.KeyCode==Enum.KeyCode.RightControl then win.Visible=not win.Visible end
+	if i.KeyCode==Enum.KeyCode.RightControl then
+		win.Visible=not win.Visible
+		if win.Visible then
+			win.Size=UDim2.new(0,0,0,0)
+			TS:Create(win,TweenInfo.new(0.2,Enum.EasingStyle.Quart),{Size=UDim2.new(0,680,0,440)}):Play()
+		end
+	end
 end)
 
 sw("Lobby")
@@ -453,4 +529,4 @@ pcall(function()
 	local ws=s:FindFirstChild("wave_started")
 	if ws then ws.OnClientEvent:Connect(function() if cfg.skip then task.wait(0.5) inv("vote_wave_skip") end end) end
 end)
-pcall(function() game:GetService("StarterGui"):SetCore("SendNotification",{Title="Maysu Hub",Text="v6 PRO Aktif!",Duration=4}) end)
+pcall(function() game:GetService("StarterGui"):SetCore("SendNotification",{Title="Maysu Hub",Text="v7 PRO Aktif!",Duration=4}) end)
