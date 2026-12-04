@@ -6,7 +6,7 @@ local HTTP = game:GetService("HttpService")
 local RS = game:GetService("ReplicatedStorage")
 
 local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
+local playerGui = player:WaitForChild("PlayerGui", 10) or player.PlayerGui
 
 -- ============ CONFIG ============
 local cfg = {
@@ -86,8 +86,9 @@ screenGui.Name = "MAYSU_HUB"
 screenGui.ResetOnSpawn = false
 screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screenGui.IgnoreGuiInset = false
-local ok2 = pcall(function() screenGui.Parent = game:GetService("CoreGui") end)
-if not ok2 then screenGui.Parent = playerGui end
+pcall(function() screenGui.Parent = game:GetService("CoreGui") end)
+if not screenGui.Parent then screenGui.Parent = playerGui end
+if not screenGui.Parent then screenGui.Parent = player.PlayerGui end
 
 -- ============ ROOT WINDOW ============
 local root = Instance.new("Frame")
