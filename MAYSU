@@ -1,193 +1,151 @@
+-- MAYSU HUB v9 | Anime Crusaders X | Full Features
 local p=game:GetService("Players").LocalPlayer
 local RS=game:GetService("ReplicatedStorage")
 local TS=game:GetService("TweenService")
 local UIS=game:GetService("UserInputService")
-local cfg={farm=false,skip=false,afk=false,upgrade=false,redeem=false,spin=false,summon=false,quest=false,milestone=false,battlepass=false,index=false,playtime=false}
 
-local function inv(n)
-	pcall(function()
-		local e=RS:FindFirstChild("endpoints")
-		if not e then return end
-		local c=e:FindFirstChild("client_to_server")
-		if not c then return end
-		local r=c:FindFirstChild(n)
-		if not r then return end
-		if r:IsA("RemoteFunction") then r:InvokeServer() else r:FireServer() end
+local cfg={
+	autoJoinMap=false, autoJoinLatest=false, autoMatchmake=false,
+	autoStart=false, autoSkip=false, autoNext=false, autoRetry=false,
+	autoCook=false,
+	autoPlace=false, autoUpgrade=false, autoSell=false,
+	autoGates=false, ignoreModifiers=false,
+	autoRaid=false, selectedRaid="Shinjuku",
+	autoDaily=false, autoSpin=false, autoBattlepass=false,
+	autoQuest=false, autoMilestone=false, autoIndex=false,
+	autoPlaytime=false, autoGroupReward=false,
+	autoSummon=false,
+	antiAFK=false,
+	selectedMode="Story", selectedMap="1", selectedAct="1", selectedDiff="Normal",
+	macroRecording=false, macroPlaying=false,
+}
+
+local macroData={}
+local macroConn=nil
+
+local function inv(n,...)
+	local ok,err=pcall(function()
+		local e=RS:FindFirstChild("endpoints") if not e then return end
+		local c=e:FindFirstChild("client_to_server") if not c then return end
+		local r=c:FindFirstChild(n) if not r then return end
+		if r:IsA("RemoteFunction") then return r:InvokeServer(...)
+		elseif r:IsA("RemoteEvent") then r:FireServer(...) end
 	end)
+	if not ok then warn("inv err "..n..": "..tostring(err)) end
 end
 
-pcall(function() game:GetService("CoreGui"):FindFirstChild("MH4"):Destroy() end)
-pcall(function() p.PlayerGui:FindFirstChild("MH4"):Destroy() end)
+local function getPlacement()
+	local ok,svc=pcall(function()
+		local svcs=RS:FindFirstChild("services") or RS:FindFirstChild("_services")
+		if svcs then
+			local ps=svcs:FindFirstChild("PlacementServiceClient")
+			if ps then return ps end
+		end
+		for _,v in ipairs(RS:GetDescendants()) do
+			if v.Name:lower():find("placement") then return v end
+		end
+	end)
+	if ok then return svc end
+end
+
+pcall(function() game:GetService("CoreGui"):FindFirstChild("MAYSU_HUB"):Destroy() end)
+pcall(function() p.PlayerGui:FindFirstChild("MAYSU_HUB"):Destroy() end)
 
 local sg=Instance.new("ScreenGui")
-sg.Name="MH4"
-sg.ResetOnSpawn=false
-sg.DisplayOrder=999
+sg.Name="MAYSU_HUB" sg.ResetOnSpawn=false sg.DisplayOrder=999
 local ok=pcall(function() sg.Parent=game:GetService("CoreGui") end)
 if not ok then sg.Parent=p.PlayerGui end
 
--- Ana pencere
+-- ANA PENCERE
 local win=Instance.new("Frame")
-win.Size=UDim2.new(0,680,0,440)
-win.Position=UDim2.new(0.5,-340,0.5,-220)
-win.BackgroundColor3=Color3.fromRGB(18,18,22)
-win.BorderSizePixel=0
-win.ClipsDescendants=true
-win.Parent=sg
+win.Name="Win"
+win.Size=UDim2.new(0,720,0,480)
+win.Position=UDim2.new(0.5,-360,0.5,-240)
+win.BackgroundColor3=Color3.fromRGB(14,14,18)
+win.BorderSizePixel=0 win.ClipsDescendants=true win.Parent=sg
 Instance.new("UICorner",win).CornerRadius=UDim.new(0,14)
+local ws=Instance.new("UIStroke",win)
+ws.Color=Color3.fromRGB(200,40,70) ws.Thickness=1.2 ws.Transparency=0.55
 
--- Parlak kenar efekti
-local border=Instance.new("UIStroke")
-border.Color=Color3.fromRGB(200,50,80)
-border.Thickness=1
-border.Transparency=0.7
-border.Parent=win
-
--- Sol sidebar
-local sidebar=Instance.new("Frame")
-sidebar.Size=UDim2.new(0,185,1,0)
-sidebar.BackgroundColor3=Color3.fromRGB(14,14,18)
-sidebar.BorderSizePixel=0
-sidebar.Parent=win
+-- SIDEBAR
+local sidebar=Instance.new("Frame",win)
+sidebar.Size=UDim2.new(0,180,1,0)
+sidebar.BackgroundColor3=Color3.fromRGB(10,10,14) sidebar.BorderSizePixel=0
 Instance.new("UICorner",sidebar).CornerRadius=UDim.new(0,14)
+local sbfix=Instance.new("Frame",sidebar)
+sbfix.Size=UDim2.new(0,14,1,0) sbfix.Position=UDim2.new(1,-14,0,0)
+sbfix.BackgroundColor3=Color3.fromRGB(10,10,14) sbfix.BorderSizePixel=0
+local sdiv=Instance.new("Frame",sidebar)
+sdiv.Size=UDim2.new(0,1,1,0) sdiv.Position=UDim2.new(1,0,0,0)
+sdiv.BackgroundColor3=Color3.fromRGB(26,26,34) sdiv.BorderSizePixel=0
 
--- Sidebar sag taraf kare yap (sadece sol yuvarlatilsin)
-local sbfix=Instance.new("Frame")
-sbfix.Size=UDim2.new(0,14,1,0)
-sbfix.Position=UDim2.new(1,-14,0,0)
-sbfix.BackgroundColor3=Color3.fromRGB(14,14,18)
-sbfix.BorderSizePixel=0
-sbfix.Parent=sidebar
+-- Logo
+local logoF=Instance.new("Frame",sidebar)
+logoF.Size=UDim2.new(1,0,0,65) logoF.BackgroundTransparency=1
+local logoT=Instance.new("TextLabel",logoF)
+logoT.Text="MAYSU" logoT.Font=Enum.Font.GothamBold logoT.TextSize=20
+logoT.TextColor3=Color3.fromRGB(240,240,250) logoT.BackgroundTransparency=1
+logoT.Size=UDim2.new(1,0,0,28) logoT.Position=UDim2.new(0,0,0,10) logoT.TextXAlignment=Enum.TextXAlignment.Center
+local subT=Instance.new("TextLabel",logoF)
+subT.Text="ACX  •  v9" subT.Font=Enum.Font.Gotham subT.TextSize=9
+subT.TextColor3=Color3.fromRGB(200,40,70) subT.BackgroundTransparency=1
+subT.Size=UDim2.new(1,0,0,14) subT.Position=UDim2.new(0,0,0,38) subT.TextXAlignment=Enum.TextXAlignment.Center
+local lsep=Instance.new("Frame",sidebar)
+lsep.Size=UDim2.new(1,-20,0,1) lsep.Position=UDim2.new(0,10,0,56)
+lsep.BackgroundColor3=Color3.fromRGB(26,26,34) lsep.BorderSizePixel=0
 
-local sdiv=Instance.new("Frame")
-sdiv.Size=UDim2.new(0,1,1,0)
-sdiv.Position=UDim2.new(1,0,0,0)
-sdiv.BackgroundColor3=Color3.fromRGB(30,30,38)
-sdiv.BorderSizePixel=0
-sdiv.Parent=sidebar
+-- İÇERİK ALANI
+local ct=Instance.new("Frame",win)
+ct.Size=UDim2.new(1,-180,1,0) ct.Position=UDim2.new(0,180,0,0)
+ct.BackgroundTransparency=1 ct.BorderSizePixel=0
 
--- LOGO alani
-local logoArea=Instance.new("Frame")
-logoArea.Size=UDim2.new(1,0,0,72)
-logoArea.BackgroundTransparency=1
-logoArea.Parent=sidebar
+-- Üst bar
+local topbar=Instance.new("Frame",ct)
+topbar.Size=UDim2.new(1,0,0,44)
+topbar.BackgroundColor3=Color3.fromRGB(10,10,14) topbar.BorderSizePixel=0
+local tbbot=Instance.new("Frame",topbar)
+tbbot.Size=UDim2.new(1,0,0,1) tbbot.Position=UDim2.new(0,0,1,-1)
+tbbot.BackgroundColor3=Color3.fromRGB(26,26,34) tbbot.BorderSizePixel=0
 
-local logoTxt=Instance.new("TextLabel")
-logoTxt.Text="MAYSU"
-logoTxt.Font=Enum.Font.GothamBold
-logoTxt.TextSize=20
-logoTxt.TextColor3=Color3.fromRGB(235,235,245)
-logoTxt.BackgroundTransparency=1
-logoTxt.Position=UDim2.new(0,0,0,14)
-logoTxt.Size=UDim2.new(1,0,0,26)
-logoTxt.TextXAlignment=Enum.TextXAlignment.Center
-logoTxt.Parent=logoArea
-
-local hubTxt=Instance.new("TextLabel")
-hubTxt.Text="HUB  •  v7"
-hubTxt.Font=Enum.Font.Gotham
-hubTxt.TextSize=9
-hubTxt.TextColor3=Color3.fromRGB(200,50,80)
-hubTxt.BackgroundTransparency=1
-hubTxt.Position=UDim2.new(0,0,0,38)
-hubTxt.Size=UDim2.new(1,0,0,14)
-hubTxt.TextXAlignment=Enum.TextXAlignment.Center
-hubTxt.Parent=logoArea
-
--- Logo alt cizgi
-local lsep=Instance.new("Frame")
-lsep.Size=UDim2.new(1,-28,0,1)
-lsep.Position=UDim2.new(0,14,0,58)
-lsep.BackgroundColor3=Color3.fromRGB(30,30,38)
-lsep.BorderSizePixel=0
-lsep.Parent=sidebar
-
--- Sag icerik
-local ct=Instance.new("Frame")
-ct.Size=UDim2.new(1,-185,1,0)
-ct.Position=UDim2.new(0,185,0,0)
-ct.BackgroundColor3=Color3.fromRGB(18,18,22)
-ct.BorderSizePixel=0
-ct.Parent=win
-
--- Ust bar
-local topbar=Instance.new("Frame")
-topbar.Size=UDim2.new(1,0,0,46)
-topbar.BackgroundColor3=Color3.fromRGB(14,14,18)
-topbar.BorderSizePixel=0
-topbar.Parent=ct
-
-local tbbot=Instance.new("Frame")
-tbbot.Size=UDim2.new(1,0,0,1)
-tbbot.Position=UDim2.new(0,0,1,-1)
-tbbot.BackgroundColor3=Color3.fromRGB(30,30,38)
-tbbot.BorderSizePixel=0
-tbbot.Parent=topbar
-
--- Sayfa baslik
-local pagetitle=Instance.new("TextLabel")
-pagetitle.Text="Lobby"
-pagetitle.Font=Enum.Font.GothamBold
-pagetitle.TextSize=13
-pagetitle.TextColor3=Color3.fromRGB(220,220,235)
-pagetitle.BackgroundTransparency=1
-pagetitle.Position=UDim2.new(0,16,0,0)
-pagetitle.Size=UDim2.new(0.5,0,1,0)
+local pagetitle=Instance.new("TextLabel",topbar)
+pagetitle.Text="Lobby" pagetitle.Font=Enum.Font.GothamBold pagetitle.TextSize=12
+pagetitle.TextColor3=Color3.fromRGB(220,220,240) pagetitle.BackgroundTransparency=1
+pagetitle.Position=UDim2.new(0,14,0,0) pagetitle.Size=UDim2.new(0.6,0,1,0)
 pagetitle.TextXAlignment=Enum.TextXAlignment.Left
-pagetitle.Parent=topbar
 
--- Minimize butonu
-local minBtn=Instance.new("TextButton")
-minBtn.Text="—"
-minBtn.Font=Enum.Font.GothamBold
-minBtn.TextSize=14
-minBtn.TextColor3=Color3.fromRGB(80,80,105)
-minBtn.BackgroundColor3=Color3.fromRGB(28,28,36)
-minBtn.Size=UDim2.new(0,28,0,28)
-minBtn.Position=UDim2.new(1,-68,0.5,-14)
-minBtn.BorderSizePixel=0
-minBtn.AutoButtonColor=false
-minBtn.Parent=topbar
-Instance.new("UICorner",minBtn).CornerRadius=UDim.new(0,8)
-
--- Kapat butonu
-local closeBtn=Instance.new("TextButton")
-closeBtn.Text="✕"
-closeBtn.Font=Enum.Font.GothamBold
-closeBtn.TextSize=12
-closeBtn.TextColor3=Color3.fromRGB(80,80,105)
-closeBtn.BackgroundColor3=Color3.fromRGB(28,28,36)
-closeBtn.Size=UDim2.new(0,28,0,28)
-closeBtn.Position=UDim2.new(1,-34,0.5,-14)
-closeBtn.BorderSizePixel=0
-closeBtn.AutoButtonColor=false
-closeBtn.Parent=topbar
-Instance.new("UICorner",closeBtn).CornerRadius=UDim.new(0,8)
+local function mkBtn(txt,xpos)
+	local b=Instance.new("TextButton",topbar)
+	b.Text=txt b.Font=Enum.Font.GothamBold b.TextSize=12
+	b.TextColor3=Color3.fromRGB(80,80,105)
+	b.BackgroundColor3=Color3.fromRGB(24,24,32)
+	b.Size=UDim2.new(0,26,0,26) b.Position=UDim2.new(1,xpos,0.5,-13)
+	b.BorderSizePixel=0 b.AutoButtonColor=false
+	Instance.new("UICorner",b).CornerRadius=UDim.new(0,7)
+	return b
+end
+local minBtn=mkBtn("—",-64)
+local closeBtn=mkBtn("✕",-32)
 
 local minimized=false
-local fullH=440
-local miniH=46
-
 minBtn.MouseButton1Click:Connect(function()
 	minimized=not minimized
-	TS:Create(win,TweenInfo.new(0.2,Enum.EasingStyle.Quart),{Size=minimized and UDim2.new(0,680,0,miniH) or UDim2.new(0,680,0,fullH)}):Play()
+	TS:Create(win,TweenInfo.new(0.2,Enum.EasingStyle.Quart),{Size=minimized and UDim2.new(0,720,0,44) or UDim2.new(0,720,0,480)}):Play()
 	minBtn.Text=minimized and "□" or "—"
 end)
-minBtn.MouseEnter:Connect(function() TS:Create(minBtn,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(40,40,55)}):Play() end)
-minBtn.MouseLeave:Connect(function() TS:Create(minBtn,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(28,28,36)}):Play() end)
-
 closeBtn.MouseButton1Click:Connect(function()
-	TS:Create(win,TweenInfo.new(0.15,Enum.EasingStyle.Quart),{Size=UDim2.new(0,680,0,0)}):Play()
-	task.wait(0.16) win.Visible=false win.Size=UDim2.new(0,680,0,440)
+	TS:Create(win,TweenInfo.new(0.15,Enum.EasingStyle.Quart),{Size=UDim2.new(0,720,0,0)}):Play()
+	task.wait(0.16) win.Visible=false win.Size=UDim2.new(0,720,0,480)
 end)
-closeBtn.MouseEnter:Connect(function() TS:Create(closeBtn,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(180,40,60),TextColor3=Color3.fromRGB(255,255,255)}):Play() end)
-closeBtn.MouseLeave:Connect(function() TS:Create(closeBtn,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(28,28,36),TextColor3=Color3.fromRGB(80,80,105)}):Play() end)
+for _,b in ipairs({minBtn,closeBtn}) do
+	b.MouseEnter:Connect(function() TS:Create(b,TweenInfo.new(0.1),{BackgroundColor3=b==closeBtn and Color3.fromRGB(180,35,55) or Color3.fromRGB(38,38,52),TextColor3=Color3.fromRGB(255,255,255)}):Play() end)
+	b.MouseLeave:Connect(function() TS:Create(b,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(24,24,32),TextColor3=Color3.fromRGB(80,80,105)}):Play() end)
+end
 
 -- Drag
-local dr,ds,wp=false,nil,nil
+local dr,ds,wp=false
 topbar.InputBegan:Connect(function(i)
 	if i.UserInputType==Enum.UserInputType.MouseButton1 or i.UserInputType==Enum.UserInputType.Touch then
-		dr=true;ds=i.Position;wp=win.Position
+		dr=true ds=i.Position wp=win.Position
 	end
 end)
 topbar.InputEnded:Connect(function(i)
@@ -200,333 +158,570 @@ UIS.InputChanged:Connect(function(i)
 	end
 end)
 
--- Tab sistemi
-local TABS={"Lobby","Gameplay","AutoPlay","Rewards","Settings"}
-local pages={}
-local tbs={}
+-- TAB SİSTEMİ
+local TABS={"Lobby","Bölüm","Raid","Cook","Unitler","Ödüller","Ayarlar"}
+local TAB_ICONS={"⌂","▤","⚔","⚗","🗡","★","⚙"}
+local pages,tbs={},{}
 
--- Tab aktif indicator (kayan)
-local tabInd=Instance.new("Frame")
-tabInd.Size=UDim2.new(1,-20,0,34)
-tabInd.Position=UDim2.new(0,10,0,66)
-tabInd.BackgroundColor3=Color3.fromRGB(26,26,34)
-tabInd.BorderSizePixel=0
-tabInd.Parent=sidebar
-Instance.new("UICorner",tabInd).CornerRadius=UDim.new(0,8)
+local tabInd=Instance.new("Frame",sidebar)
+tabInd.Size=UDim2.new(1,-16,0,30) tabInd.Position=UDim2.new(0,8,0,62)
+tabInd.BackgroundColor3=Color3.fromRGB(22,22,30) tabInd.BorderSizePixel=0
+Instance.new("UICorner",tabInd).CornerRadius=UDim.new(0,7)
 
 local function sw(key)
 	pagetitle.Text=key
 	for k,pg in pairs(pages) do pg.Visible=(k==key) end
 	for i,name in ipairs(TABS) do
-		local tb=tbs[name]
-		if not tb then continue end
+		local tb=tbs[name] if not tb then continue end
 		local on=(name==key)
-		TS:Create(tb,TweenInfo.new(0.1),{TextColor3=on and Color3.fromRGB(230,230,245) or Color3.fromRGB(65,65,88)}):Play()
+		TS:Create(tb,TweenInfo.new(0.1),{TextColor3=on and Color3.fromRGB(230,230,245) or Color3.fromRGB(55,55,78)}):Play()
 		if on then
-			TS:Create(tabInd,TweenInfo.new(0.18,Enum.EasingStyle.Quart),{Position=UDim2.new(0,10,0,66+(i-1)*40)}):Play()
+			TS:Create(tabInd,TweenInfo.new(0.16,Enum.EasingStyle.Quart),{Position=UDim2.new(0,8,0,62+(i-1)*37)}):Play()
 		end
 	end
 end
 
 for i,name in ipairs(TABS) do
-	local tb=Instance.new("TextButton")
-	tb.Size=UDim2.new(1,-20,0,34)
-	tb.Position=UDim2.new(0,10,0,66+(i-1)*40)
-	tb.Text="  "..name
-	tb.Font=Enum.Font.GothamMedium
-	tb.TextSize=12
-	tb.TextColor3=Color3.fromRGB(65,65,88)
-	tb.BackgroundTransparency=1
-	tb.BorderSizePixel=0
-	tb.TextXAlignment=Enum.TextXAlignment.Left
-	tb.ZIndex=2
-	tb.Parent=sidebar
-
-	local ind=Instance.new("Frame")
-	ind.Name="Ind"
-	ind.Size=UDim2.new(0,3,0,16)
-	ind.Position=UDim2.new(0,0,0.5,-8)
-	ind.BackgroundColor3=Color3.fromRGB(200,50,80)
-	ind.BorderSizePixel=0
-	ind.Visible=false
-	ind.Parent=tb
-	Instance.new("UICorner",ind).CornerRadius=UDim.new(0,2)
-
+	local tb=Instance.new("TextButton",sidebar)
+	tb.Size=UDim2.new(1,-16,0,30) tb.Position=UDim2.new(0,8,0,62+(i-1)*37)
+	tb.Text="  "..TAB_ICONS[i].."  "..name
+	tb.Font=Enum.Font.GothamMedium tb.TextSize=10
+	tb.TextColor3=Color3.fromRGB(55,55,78) tb.BackgroundTransparency=1
+	tb.BorderSizePixel=0 tb.TextXAlignment=Enum.TextXAlignment.Left tb.ZIndex=2
 	tb.MouseButton1Click:Connect(function() sw(name) end)
 	tbs[name]=tb
 
-	local pg=Instance.new("ScrollingFrame")
-	pg.Name=name
-	pg.Size=UDim2.new(1,0,1,-46)
-	pg.Position=UDim2.new(0,0,0,46)
-	pg.BackgroundTransparency=1
-	pg.BorderSizePixel=0
-	pg.ScrollBarThickness=3
-	pg.ScrollBarImageColor3=Color3.fromRGB(200,50,80)
-	pg.CanvasSize=UDim2.new(0,0,0,900)
-	pg.ScrollingDirection=Enum.ScrollingDirection.Y
+	local pg=Instance.new("ScrollingFrame",ct)
+	pg.Name=name pg.Size=UDim2.new(1,0,1,-44) pg.Position=UDim2.new(0,0,0,44)
+	pg.BackgroundTransparency=1 pg.BorderSizePixel=0
+	pg.ScrollBarThickness=3 pg.ScrollBarImageColor3=Color3.fromRGB(200,40,70)
+	pg.CanvasSize=UDim2.new(0,0,0,1400) pg.ScrollingDirection=Enum.ScrollingDirection.Y
 	pg.Visible=false
-	pg.Parent=ct
-
-	local ll=Instance.new("UIListLayout")
-	ll.FillDirection=Enum.FillDirection.Vertical
-	ll.Padding=UDim.new(0,4)
+	local ll=Instance.new("UIListLayout",pg)
+	ll.FillDirection=Enum.FillDirection.Vertical ll.Padding=UDim.new(0,3)
 	ll.SortOrder=Enum.SortOrder.LayoutOrder
-	ll.Parent=pg
-
-	local lp=Instance.new("UIPadding")
-	lp.PaddingTop=UDim.new(0,10)
-	lp.PaddingLeft=UDim.new(0,10)
-	lp.PaddingRight=UDim.new(0,10)
-	lp.Parent=pg
-
+	local lp2=Instance.new("UIPadding",pg)
+	lp2.PaddingTop=UDim.new(0,10) lp2.PaddingLeft=UDim.new(0,10) lp2.PaddingRight=UDim.new(0,10)
 	pages[name]=pg
 end
 
--- Yardimci: Section baslik
+-- YARDIMCILAR
 local function sec(parent,txt)
-	local f=Instance.new("Frame")
-	f.BackgroundTransparency=1
-	f.Size=UDim2.new(1,-4,0,24)
-	f.Parent=parent
-	local t=Instance.new("TextLabel")
-	t.Text=txt
-	t.Font=Enum.Font.GothamBold
-	t.TextSize=9
-	t.TextColor3=Color3.fromRGB(200,50,80)
-	t.BackgroundTransparency=1
-	t.Size=UDim2.new(1,0,1,0)
-	t.TextXAlignment=Enum.TextXAlignment.Left
-	t.Parent=f
+	local f=Instance.new("Frame",parent)
+	f.BackgroundTransparency=1 f.Size=UDim2.new(1,-4,0,20)
+	local t=Instance.new("TextLabel",f)
+	t.Text=txt t.Font=Enum.Font.GothamBold t.TextSize=8
+	t.TextColor3=Color3.fromRGB(200,40,70) t.BackgroundTransparency=1
+	t.Size=UDim2.new(1,0,1,0) t.TextXAlignment=Enum.TextXAlignment.Left
+	local line=Instance.new("Frame",f)
+	line.Size=UDim2.new(1,0,0,1) line.Position=UDim2.new(0,0,1,-1)
+	line.BackgroundColor3=Color3.fromRGB(26,26,34) line.BorderSizePixel=0
 end
 
--- Yardimci: Bosluk
 local function pad(parent,h)
-	local f=Instance.new("Frame")
-	f.BackgroundTransparency=1
-	f.Size=UDim2.new(1,0,0,h or 4)
-	f.Parent=parent
+	local f=Instance.new("Frame",parent)
+	f.BackgroundTransparency=1 f.Size=UDim2.new(1,0,0,h or 4)
 end
 
--- Yardimci: Toggle
-local function tog(parent,key,lbl)
-	local row=Instance.new("Frame")
-	row.BackgroundTransparency=1
-	row.Size=UDim2.new(1,-4,0,32)
-	row.Parent=parent
-
-	local dv=Instance.new("Frame")
-	dv.Size=UDim2.new(1,0,0,1)
-	dv.Position=UDim2.new(0,0,1,-1)
-	dv.BackgroundColor3=Color3.fromRGB(26,26,32)
-	dv.BorderSizePixel=0
-	dv.Parent=row
-
-	local lb=Instance.new("TextLabel")
-	lb.Text=lbl
-	lb.Font=Enum.Font.GothamMedium
-	lb.TextSize=11
-	lb.TextColor3=Color3.fromRGB(170,170,196)
-	lb.BackgroundTransparency=1
-	lb.Position=UDim2.new(0,2,0,0)
-	lb.Size=UDim2.new(1,-52,1,0)
+local function tog(parent,key,lbl,desc)
+	local row=Instance.new("Frame",parent)
+	row.BackgroundColor3=Color3.fromRGB(18,18,24) row.BorderSizePixel=0
+	row.Size=UDim2.new(1,-4,0,desc and 42 or 32)
+	Instance.new("UICorner",row).CornerRadius=UDim.new(0,8)
+	local lb=Instance.new("TextLabel",row)
+	lb.Text=lbl lb.Font=Enum.Font.GothamMedium lb.TextSize=10
+	lb.TextColor3=Color3.fromRGB(170,170,196) lb.BackgroundTransparency=1
+	lb.Position=UDim2.new(0,10,0,0) lb.Size=UDim2.new(1,-54,0,desc and 20 or 32)
 	lb.TextXAlignment=Enum.TextXAlignment.Left
-	lb.Parent=row
-
-	local pill=Instance.new("Frame")
-	pill.Size=UDim2.new(0,34,0,18)
-	pill.Position=UDim2.new(1,-38,0.5,-9)
-	pill.BackgroundColor3=Color3.fromRGB(32,32,42)
-	pill.BorderSizePixel=0
-	pill.Parent=row
+	if desc then
+		local ds2=Instance.new("TextLabel",row)
+		ds2.Text=desc ds2.Font=Enum.Font.Gotham ds2.TextSize=8
+		ds2.TextColor3=Color3.fromRGB(60,60,80) ds2.BackgroundTransparency=1
+		ds2.Position=UDim2.new(0,10,0,20) ds2.Size=UDim2.new(1,-54,0,18)
+		ds2.TextXAlignment=Enum.TextXAlignment.Left
+	end
+	local pill=Instance.new("Frame",row)
+	pill.Size=UDim2.new(0,34,0,18) pill.Position=UDim2.new(1,-44,0.5,-9)
+	pill.BackgroundColor3=Color3.fromRGB(28,28,38) pill.BorderSizePixel=0
 	Instance.new("UICorner",pill).CornerRadius=UDim.new(0,9)
-
-	local th=Instance.new("Frame")
-	th.Size=UDim2.new(0,14,0,14)
-	th.Position=UDim2.new(0,2,0.5,-7)
-	th.BackgroundColor3=Color3.fromRGB(150,150,175)
-	th.BorderSizePixel=0
-	th.Parent=pill
+	local th=Instance.new("Frame",pill)
+	th.Size=UDim2.new(0,14,0,14) th.Position=UDim2.new(0,2,0.5,-7)
+	th.BackgroundColor3=Color3.fromRGB(90,90,120) th.BorderSizePixel=0
 	Instance.new("UICorner",th).CornerRadius=UDim.new(0,7)
-
-	local ht=Instance.new("TextButton")
-	ht.Size=UDim2.new(1,0,1,0)
-	ht.BackgroundTransparency=1
-	ht.Text=""
-	ht.Parent=row
+	local ht=Instance.new("TextButton",row)
+	ht.Size=UDim2.new(1,0,1,0) ht.BackgroundTransparency=1 ht.Text="" ht.ZIndex=2
 	ht.MouseButton1Click:Connect(function()
 		cfg[key]=not cfg[key]
 		local on=cfg[key]
-		TS:Create(pill,TweenInfo.new(0.15,Enum.EasingStyle.Quart),{BackgroundColor3=on and Color3.fromRGB(200,50,80) or Color3.fromRGB(32,32,42)}):Play()
-		TS:Create(th,TweenInfo.new(0.15,Enum.EasingStyle.Quart),{Position=on and UDim2.new(1,-16,0.5,-7) or UDim2.new(0,2,0.5,-7),BackgroundColor3=on and Color3.fromRGB(255,255,255) or Color3.fromRGB(150,150,175)}):Play()
+		TS:Create(pill,TweenInfo.new(0.14,Enum.EasingStyle.Quart),{BackgroundColor3=on and Color3.fromRGB(200,40,70) or Color3.fromRGB(28,28,38)}):Play()
+		TS:Create(th,TweenInfo.new(0.14,Enum.EasingStyle.Quart),{Position=on and UDim2.new(1,-16,0.5,-7) or UDim2.new(0,2,0.5,-7),BackgroundColor3=on and Color3.fromRGB(255,255,255) or Color3.fromRGB(90,90,120)}):Play()
 	end)
 end
 
--- Yardimci: Buton
 local function btn(parent,txt,fn)
-	local b=Instance.new("TextButton")
-	b.Text=txt
-	b.Font=Enum.Font.GothamBold
-	b.TextSize=11
-	b.TextColor3=Color3.fromRGB(205,205,225)
-	b.BackgroundColor3=Color3.fromRGB(26,26,34)
-	b.Size=UDim2.new(1,-4,0,30)
-	b.AutoButtonColor=false
-	b.BorderSizePixel=0
-	b.Parent=parent
+	local b=Instance.new("TextButton",parent)
+	b.Text=txt b.Font=Enum.Font.GothamBold b.TextSize=10
+	b.TextColor3=Color3.fromRGB(200,200,225) b.BackgroundColor3=Color3.fromRGB(20,20,28)
+	b.Size=UDim2.new(1,-4,0,30) b.AutoButtonColor=false b.BorderSizePixel=0
 	Instance.new("UICorner",b).CornerRadius=UDim.new(0,8)
-
 	b.MouseButton1Click:Connect(function()
-		TS:Create(b,TweenInfo.new(0.08),{BackgroundColor3=Color3.fromRGB(200,50,80)}):Play()
-		task.delay(0.15,function() TS:Create(b,TweenInfo.new(0.12),{BackgroundColor3=Color3.fromRGB(26,26,34)}):Play() end)
-		fn()
+		TS:Create(b,TweenInfo.new(0.07),{BackgroundColor3=Color3.fromRGB(200,40,70)}):Play()
+		task.delay(0.13,function() TS:Create(b,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(20,20,28)}):Play() end)
+		task.spawn(fn)
 	end)
-	b.MouseEnter:Connect(function() TS:Create(b,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(34,34,46)}):Play() end)
-	b.MouseLeave:Connect(function() TS:Create(b,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(26,26,34)}):Play() end)
+	b.MouseEnter:Connect(function() TS:Create(b,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(30,30,42)}):Play() end)
+	b.MouseLeave:Connect(function() TS:Create(b,TweenInfo.new(0.1),{BackgroundColor3=Color3.fromRGB(20,20,28)}):Play() end)
 end
 
--- Yardimci: Info satiri
 local function irow(parent,l,r)
-	local row=Instance.new("Frame")
-	row.BackgroundTransparency=1
-	row.Size=UDim2.new(1,-4,0,26)
-	row.Parent=parent
-	local lt=Instance.new("TextLabel")
-	lt.Text=l lt.Font=Enum.Font.Gotham lt.TextSize=11
-	lt.TextColor3=Color3.fromRGB(70,70,92) lt.BackgroundTransparency=1
-	lt.Size=UDim2.new(0.5,0,1,0) lt.TextXAlignment=Enum.TextXAlignment.Left lt.Parent=row
-	local rt=Instance.new("TextLabel")
-	rt.Text=r rt.Font=Enum.Font.GothamBold rt.TextSize=11
-	rt.TextColor3=Color3.fromRGB(175,175,200) rt.BackgroundTransparency=1
+	local row=Instance.new("Frame",parent)
+	row.BackgroundTransparency=1 row.Size=UDim2.new(1,-4,0,24)
+	local lt=Instance.new("TextLabel",row)
+	lt.Text=l lt.Font=Enum.Font.Gotham lt.TextSize=9
+	lt.TextColor3=Color3.fromRGB(55,55,78) lt.BackgroundTransparency=1
+	lt.Size=UDim2.new(0.5,0,1,0) lt.TextXAlignment=Enum.TextXAlignment.Left
+	local rt=Instance.new("TextLabel",row)
+	rt.Text=r rt.Font=Enum.Font.GothamBold rt.TextSize=9
+	rt.TextColor3=Color3.fromRGB(170,170,200) rt.BackgroundTransparency=1
 	rt.Size=UDim2.new(0.5,0,1,0) rt.Position=UDim2.new(0.5,0,0,0)
-	rt.TextXAlignment=Enum.TextXAlignment.Right rt.Parent=row
+	rt.TextXAlignment=Enum.TextXAlignment.Right
+	return rt
 end
 
--- ===== LOBBY =====
-local lp=pages["Lobby"]
-sec(lp,"INFO") pad(lp,2)
-irow(lp,"Versiyon","PRO v7")
-irow(lp,"Oyun","Anime Crusaders X")
-irow(lp,"Oyuncu",p.Name)
-irow(lp,"Toggle","RightCtrl")
-pad(lp,6) sec(lp,"HARİTA") pad(lp,2)
-tog(lp,"farm","Auto Join Map")
-btn(lp,"Oyunu Baslat",function() inv("request_start_game") end)
-btn(lp,"Lobiye Don",function() inv("return_to_lobby") inv("leave_game") end)
-pad(lp,6) sec(lp,"SUMMON") pad(lp,2)
-tog(lp,"summon","Auto Summon")
-btn(lp,"1x Summon",function() inv("summon") inv("summon_unit") end)
-btn(lp,"10x Summon",function() task.spawn(function() for i=1,10 do inv("summon") inv("summon_unit") task.wait(0.3) end end) end)
-
--- ===== GAMEPLAY =====
-local gp=pages["Gameplay"]
-sec(gp,"FARM") pad(gp,2)
-tog(gp,"farm","Auto Farm")
-btn(gp,"Manuel Farm",function() inv("start_farming") inv("farm_wave") end)
-pad(gp,6) sec(gp,"WAVE") pad(gp,2)
-tog(gp,"skip","Skip Wave Vote")
-btn(gp,"Wave Skip",function() inv("vote_wave_skip") end)
-pad(gp,6) sec(gp,"UNİTLER") pad(gp,2)
-tog(gp,"upgrade","Auto Upgrade Units")
-btn(gp,"Hepsini Yukselt",function()
-	task.spawn(function()
-		pcall(function()
-			local units=workspace:FindFirstChild("_UNITS")
-			if units then for _,u in ipairs(units:GetChildren()) do inv("upgrade_unit_ingame") task.wait(0.1) end end
-		end)
+local function dropdown(parent,lbl,choices,key)
+	local f=Instance.new("Frame",parent)
+	f.BackgroundColor3=Color3.fromRGB(18,18,24) f.BorderSizePixel=0
+	f.Size=UDim2.new(1,-4,0,32)
+	Instance.new("UICorner",f).CornerRadius=UDim.new(0,8)
+	local lb=Instance.new("TextLabel",f)
+	lb.Text=lbl lb.Font=Enum.Font.GothamMedium lb.TextSize=9
+	lb.TextColor3=Color3.fromRGB(100,100,130) lb.BackgroundTransparency=1
+	lb.Position=UDim2.new(0,10,0,0) lb.Size=UDim2.new(0.42,0,1,0)
+	lb.TextXAlignment=Enum.TextXAlignment.Left
+	local val=Instance.new("TextButton",f)
+	val.Text=cfg[key] or choices[1]
+	val.Font=Enum.Font.GothamBold val.TextSize=10
+	val.TextColor3=Color3.fromRGB(200,40,70) val.BackgroundTransparency=1
+	val.Position=UDim2.new(0.42,0,0,0) val.Size=UDim2.new(0.58,-10,1,0)
+	val.TextXAlignment=Enum.TextXAlignment.Right val.AutoButtonColor=false
+	local idx=1
+	for i,c in ipairs(choices) do if c==cfg[key] then idx=i break end end
+	val.MouseButton1Click:Connect(function()
+		idx=idx%#choices+1
+		cfg[key]=choices[idx]
+		val.Text=choices[idx]
+		TS:Create(val,TweenInfo.new(0.07),{TextColor3=Color3.fromRGB(255,90,110)}):Play()
+		task.delay(0.1,function() TS:Create(val,TweenInfo.new(0.1),{TextColor3=Color3.fromRGB(200,40,70)}):Play() end)
 	end)
+end
+
+-- ============================================================
+-- LOBBY
+-- ============================================================
+local lp=pages["Lobby"]
+sec(lp,"BİLGİ") pad(lp,2)
+irow(lp,"Oyuncu",p.Name)
+irow(lp,"Versiyon","Maysu Hub v9")
+irow(lp,"Toggle","RightCtrl")
+pad(lp,6)
+sec(lp,"OTO LOBBY") pad(lp,2)
+tog(lp,"autoJoinLatest","Auto Join Latest","Son haritaya otomatik katıl")
+tog(lp,"autoMatchmake","Auto Matchmake","Matchmaking ile otomatik katıl")
+tog(lp,"autoStart","Auto Start","Oyunu otomatik başlat")
+tog(lp,"autoRetry","Auto Retry","Kaybedince otomatik tekrar dene")
+tog(lp,"autoNext","Auto Next","Bitmesine otomatik sonrakine geç")
+pad(lp,6)
+sec(lp,"SUMMON") pad(lp,2)
+tog(lp,"autoSummon","Auto Summon","Otomatik summon")
+btn(lp,"1x Summon",function() inv("summon") inv("summon_unit") end)
+btn(lp,"10x Summon",function() for i=1,10 do inv("summon") inv("summon_unit") task.wait(0.25) end end)
+btn(lp,"Lobiye Dön",function() inv("return_to_lobby") inv("leave_game") end)
+
+-- ============================================================
+-- BÖLÜM (Story / Legend / Event harita seçme)
+-- ============================================================
+local bp=pages["Bölüm"]
+sec(bp,"MOD & HARİTA SEÇ") pad(bp,2)
+dropdown(bp,"Mod",{"Story","Legend","Gates","Event"},"selectedMode")
+dropdown(bp,"Bölüm",{"1","2","3","4","5","6","7","8","9","10"},"selectedAct")
+dropdown(bp,"Harita",{"1","2","3","4","5","6","7","8","9","10"},"selectedMap")
+dropdown(bp,"Zorluk",{"Normal","Hard","Extreme","Nightmare"},"selectedDiff")
+pad(bp,6)
+sec(bp,"OTO HARITA") pad(bp,2)
+tog(bp,"autoJoinMap","Auto Join Seçili Harita","Seçili haritaya otomatik katıl")
+tog(bp,"autoSkip","Auto Skip Wave","Wave skip oyu otomatik")
+tog(bp,"autoGates","Auto Gates","Gates modunu otomatik oyna")
+pad(bp,6)
+sec(bp,"MANUEL") pad(bp,2)
+btn(bp,"Seçili Haritaya Katıl",function()
+	inv("select_map",{mode=cfg.selectedMode,act=cfg.selectedAct,map=cfg.selectedMap,difficulty=cfg.selectedDiff})
+	inv("request_start_game") inv("join_map")
+	inv("matchmake",{mode=cfg.selectedMode})
 end)
-btn(gp,"Tum Unitleri Sat",function() inv("sell_all_units") inv("sell_units") end)
-
--- ===== AUTOPLAY =====
-local ap=pages["AutoPlay"]
-sec(ap,"OTO OYUN") pad(ap,2)
-tog(ap,"farm","Auto Start Game")
-tog(ap,"skip","Auto Skip Wave")
-tog(ap,"upgrade","Auto Upgrade")
-tog(ap,"afk","Anti-AFK")
-pad(ap,6) sec(ap,"GÖREVLER") pad(ap,2)
-tog(ap,"quest","Auto Claim Quests")
-tog(ap,"milestone","Auto Claim Milestone")
-
--- ===== REWARDS =====
-local rp=pages["Rewards"]
-sec(rp,"OTOMATİK") pad(rp,2)
-tog(rp,"redeem","Auto Daily Reward")
-tog(rp,"spin","Auto Daily Spin")
-tog(rp,"playtime","Auto Playtime Rewards")
-tog(rp,"battlepass","Auto Battlepass")
-tog(rp,"index","Auto Claim Index")
-pad(rp,6) sec(rp,"TOPLU AL") pad(rp,2)
-btn(rp,"Tum Odulleri Al",function()
-	task.spawn(function()
-		for _,n in ipairs({"claim_daily_reward","redeem_all_quests","claim_battlepass_rewards","events_claim","claim_all_index","ClaimMilestone","ClaimGroupRewards","claim_free_rewards","login_rewards_claim","daily_spin","playtime_rewards_claim"}) do
-			inv(n) task.wait(0.2)
+btn(bp,"Wave Skip Oyu",function() inv("vote_wave_skip") inv("vote_start") inv("skip_wave") end)
+btn(bp,"Oyunu Başlat",function() inv("request_start_game") inv("start_game") end)
+btn(bp,"Oyundan Çık",function() inv("leave_game") inv("return_to_lobby") end)
+pad(bp,6)
+sec(bp,"MAKRO KAYIT") pad(bp,2)
+local macroStatus=Instance.new("TextLabel",bp)
+macroStatus.Text="⬤  Hazır" macroStatus.Font=Enum.Font.GothamMedium
+macroStatus.TextSize=9 macroStatus.TextColor3=Color3.fromRGB(70,70,95)
+macroStatus.BackgroundTransparency=1 macroStatus.Size=UDim2.new(1,-4,0,20)
+macroStatus.TextXAlignment=Enum.TextXAlignment.Left
+btn(bp,"⏺  Kayıt Başlat",function()
+	cfg.macroRecording=true macroData={}
+	macroStatus.Text="⏺  Kayıt yapılıyor..." macroStatus.TextColor3=Color3.fromRGB(220,55,75)
+	macroConn=UIS.InputBegan:Connect(function(inp,gpe)
+		if gpe then return end
+		if inp.UserInputType==Enum.UserInputType.MouseButton1 then
+			table.insert(macroData,{t=tick(),pos=inp.Position,type="click"})
 		end
 	end)
 end)
-btn(rp,"Gunluk Odul",function() inv("claim_daily_reward") inv("login_rewards_claim") end)
-btn(rp,"Quest Odulleri",function() inv("redeem_all_quests") inv("claim_all_quests") end)
-btn(rp,"Battlepass",function() inv("claim_battlepass_rewards") end)
-btn(rp,"Daily Spin",function() inv("daily_spin") inv("spin_wheel") end)
-btn(rp,"Milestone",function() inv("ClaimMilestone") inv("claim_milestone") end)
-
--- ===== SETTINGS =====
-local sp=pages["Settings"]
-sec(sp,"BİLGİ") pad(sp,2)
-irow(sp,"Versiyon","PRO v7")
-irow(sp,"Oyuncu",p.Name)
-irow(sp,"Toggle","RightCtrl")
-pad(sp,6) sec(sp,"İŞLEMLER") pad(sp,2)
-btn(sp,"GUI Kapat",function()
-	TS:Create(win,TweenInfo.new(0.15,Enum.EasingStyle.Quart),{Size=UDim2.new(0,680,0,0)}):Play()
-	task.wait(0.16) win.Visible=false win.Size=UDim2.new(0,680,0,440)
+btn(bp,"⏹  Kayıt Durdur",function()
+	cfg.macroRecording=false
+	if macroConn then macroConn:Disconnect() macroConn=nil end
+	macroStatus.Text="✔  Tamamlandı ("..#macroData.." hareket)" macroStatus.TextColor3=Color3.fromRGB(70,200,70)
 end)
-btn(sp,"Karakteri Resetle",function() p.Character:BreakJoints() end)
-btn(sp,"Tum Toggle Kapat",function() for k in pairs(cfg) do cfg[k]=false end end)
+btn(bp,"▶  Makro Oynat",function()
+	if #macroData==0 then macroStatus.Text="⚠  Kayıt yok!" return end
+	cfg.macroPlaying=true macroStatus.Text="▶  Oynatılıyor..." macroStatus.TextColor3=Color3.fromRGB(70,150,220)
+	task.spawn(function()
+		local start=tick()
+		for i,step in ipairs(macroData) do
+			if not cfg.macroPlaying then break end
+			local wt=(i>1) and (step.t-macroData[i-1].t) or 0
+			task.wait(math.max(0,wt))
+			inv("place_unit") inv("place_unit_ingame")
+			local svc=getPlacement()
+			if svc then pcall(function() svc.can_place=true end) end
+		end
+		cfg.macroPlaying=false
+		macroStatus.Text="✔  Tamamlandı" macroStatus.TextColor3=Color3.fromRGB(70,200,70)
+	end)
+end)
+btn(bp,"⏹  Makro Durdur",function()
+	cfg.macroPlaying=false
+	macroStatus.Text="⏹  Durduruldu" macroStatus.TextColor3=Color3.fromRGB(70,70,95)
+end)
 
--- RCtrl
-UIS.InputBegan:Connect(function(i,gp2)
-	if gp2 then return end
+-- ============================================================
+-- RAİD
+-- ============================================================
+local raidp=pages["Raid"]
+sec(raidp,"RAİD SEÇ") pad(raidp,2)
+dropdown(raidp,"Raid",{"Shinjuku","Infinity Castle","Infinity Castle 2","Mugen Train","Dark Continent","Marineford"},"selectedRaid")
+dropdown(raidp,"Zorluk",{"Normal","Hard","Extreme","Nightmare"},"selectedDiff")
+pad(raidp,6)
+sec(raidp,"OTO RAİD") pad(raidp,2)
+tog(raidp,"autoRaid","Auto Raid","Seçili raidi otomatik oyna")
+tog(raidp,"autoStart","Auto Start","Raidi otomatik başlat")
+tog(raidp,"autoSkip","Auto Skip Wave","Wave skip otomatik")
+pad(raidp,6)
+sec(raidp,"MANUEL") pad(raidp,2)
+btn(raidp,"Raide Katıl",function()
+	inv("join_raid",{raid=cfg.selectedRaid,difficulty=cfg.selectedDiff})
+	inv("raid_matchmake",{name=cfg.selectedRaid})
+	inv("join_raid_lobby") inv("start_raid")
+	inv("matchmake",{mode="Raid",raid=cfg.selectedRaid})
+end)
+btn(raidp,"Raid Başlat",function()
+	inv("start_raid") inv("request_start_game") inv("vote_start")
+end)
+btn(raidp,"Raid Ödüllerini Al",function()
+	inv("claim_raid_rewards") inv("raid_rewards_claim") inv("collect_raid")
+end)
+btn(raidp,"Raidten Çık",function()
+	inv("leave_raid") inv("leave_game") inv("return_to_lobby")
+end)
+pad(raidp,6)
+sec(raidp,"RAİD SHOP") pad(raidp,2)
+btn(raidp,"Raid Token Topla",function()
+	inv("claim_raid_tokens") inv("collect_raid_tokens")
+end)
+btn(raidp,"Raid Shop Satın Al",function()
+	inv("raid_shop_buy") inv("buy_raid_item")
+end)
+
+-- ============================================================
+-- COOK (Sadece cook/merge/upgrade)
+-- ============================================================
+local cp=pages["Cook"]
+sec(cp,"OTO COOK") pad(cp,2)
+tog(cp,"autoCook","Auto Cook","Otomatik ünite cook/merge yap")
+pad(cp,6)
+sec(cp,"COOK İŞLEMLERİ") pad(cp,2)
+btn(cp,"Cook Yap",function()
+	inv("cook_unit") inv("merge_unit") inv("upgrade_unit")
+	inv("cook") inv("unit_cook") inv("combine_units")
+end)
+btn(cp,"Cook x5",function()
+	for i=1,5 do inv("cook_unit") inv("merge_unit") inv("upgrade_unit") task.wait(0.3) end
+end)
+btn(cp,"Cook x10",function()
+	for i=1,10 do inv("cook_unit") inv("merge_unit") inv("upgrade_unit") task.wait(0.3) end
+end)
+btn(cp,"Tüm Dupları Cook Et",function()
+	task.spawn(function()
+		pcall(function()
+			local ep=RS:FindFirstChild("endpoints") if not ep then return end
+			local cts=ep:FindFirstChild("client_to_server") if not cts then return end
+			for _,name in ipairs({"cook_all","merge_all","upgrade_all_units","cook_duplicates"}) do
+				local r=cts:FindFirstChild(name)
+				if r then
+					if r:IsA("RemoteFunction") then r:InvokeServer()
+					else r:FireServer() end
+					task.wait(0.2)
+				end
+			end
+		end)
+	end)
+end)
+pad(cp,6)
+sec(cp,"YÜKSELTME") pad(cp,2)
+btn(cp,"Evolve Units",function()
+	inv("evolve_unit") inv("unit_evolve") inv("evolution")
+end)
+btn(cp,"Max Upgrade",function()
+	inv("max_upgrade_units") inv("upgrade_all_units")
+end)
+
+-- ============================================================
+-- ÜNİTLER (Placement + Trait)
+-- ============================================================
+local up=pages["Unitler"]
+sec(up,"OTO ÜNİTE") pad(up,2)
+tog(up,"autoPlace","Auto Place","Üniteleri otomatik yerleştir")
+tog(up,"autoUpgrade","Auto Upgrade","Üniteleri otomatik yükselt")
+tog(up,"autoSell","Auto Sell Low","Düşük üniteleri otomatik sat")
+pad(up,6)
+sec(up,"PLACEMENT") pad(up,2)
+btn(up,"Tüm Üniteleri Yerleştir",function()
+	local svc=getPlacement()
+	if svc then pcall(function() svc.can_place=true end) end
+	inv("place_unit") inv("place_all_units")
+end)
+btn(up,"Tüm Üniteleri Yükselt",function()
+	pcall(function()
+		local units=workspace:FindFirstChild("_UNITS") or workspace:FindFirstChild("Units")
+		if units then
+			for _,u in ipairs(units:GetChildren()) do
+				inv("upgrade_unit_ingame") task.wait(0.1)
+			end
+		end
+		inv("upgrade_all_units") inv("max_upgrade_units")
+	end)
+end)
+btn(up,"Tüm Üniteleri Sat",function()
+	inv("sell_all_units") inv("sell_units") inv("sell_all")
+end)
+btn(up,"En İyi Üniteleri Kullan",function()
+	inv("equip_best_units") inv("auto_equip") inv("equip_strongest")
+end)
+btn(up,"Relic Ekle",function()
+	inv("equip_relic") inv("auto_equip_relic") inv("equip_best_relic")
+end)
+btn(up,"Ability Kullan",function()
+	pcall(function()
+		local units=workspace:FindFirstChild("_UNITS") or workspace:FindFirstChild("Units")
+		if units then
+			for _,u in ipairs(units:GetChildren()) do
+				inv("use_ability") inv("activate_ability") task.wait(0.15)
+			end
+		end
+	end)
+end)
+pad(up,6)
+sec(up,"TRAIT") pad(up,2)
+btn(up,"Reroll Trait",function()
+	inv("reroll_trait") inv("reroll") inv("reroll_unit_trait")
+end)
+btn(up,"Reroll x10",function()
+	for i=1,10 do inv("reroll_trait") inv("reroll") task.wait(0.2) end
+end)
+btn(up,"Lock Trait / Slot 2",function()
+	inv("lock_trait") inv("lock_unit_trait") inv("swap_trait_slot")
+end)
+
+-- ============================================================
+-- ÖDÜLLER
+-- ============================================================
+local rp=pages["Ödüller"]
+sec(rp,"OTOMATİK") pad(rp,2)
+tog(rp,"autoDaily","Auto Daily Reward","Günlük ödül")
+tog(rp,"autoSpin","Auto Daily Spin","Günlük spin")
+tog(rp,"autoBattlepass","Auto Battlepass","Battlepass ödülleri")
+tog(rp,"autoQuest","Auto Quest","Quest ödülleri")
+tog(rp,"autoMilestone","Auto Milestone","Milestone ödülleri")
+tog(rp,"autoIndex","Auto Index","Index ödülleri")
+tog(rp,"autoPlaytime","Auto Playtime","Playtime ödülleri")
+tog(rp,"autoGroupReward","Auto Grup","Grup ödülleri")
+pad(rp,6)
+sec(rp,"TOPLU AL") pad(rp,2)
+btn(rp,"★ TÜMÜNÜ AL",function()
+	task.spawn(function()
+		local list={
+			"claim_daily_reward","login_rewards_claim","daily_spin","spin_wheel",
+			"redeem_all_quests","claim_all_quests","claim_quest_rewards",
+			"claim_battlepass_rewards","claim_all_battlepass",
+			"claim_all_index","events_claim","ClaimMilestone","claim_milestone",
+			"playtime_rewards_claim","ClaimGroupRewards","claim_group_rewards",
+			"claim_free_rewards","claim_all_rewards","collect_all"
+		}
+		for _,n in ipairs(list) do inv(n) task.wait(0.15) end
+	end)
+end)
+btn(rp,"Günlük Ödül",function() inv("claim_daily_reward") inv("login_rewards_claim") end)
+btn(rp,"Daily Spin",function() inv("daily_spin") inv("spin_wheel") end)
+btn(rp,"Quest",function() inv("redeem_all_quests") inv("claim_all_quests") end)
+btn(rp,"Battlepass",function() inv("claim_battlepass_rewards") inv("claim_all_battlepass") end)
+btn(rp,"Milestone",function() inv("ClaimMilestone") inv("claim_milestone") end)
+btn(rp,"Index",function() inv("claim_all_index") end)
+btn(rp,"Playtime",function() inv("playtime_rewards_claim") end)
+btn(rp,"Grup",function() inv("ClaimGroupRewards") inv("claim_group_rewards") end)
+btn(rp,"Event",function() inv("events_claim") inv("claim_event_rewards") end)
+
+-- ============================================================
+-- AYARLAR
+-- ============================================================
+local sp=pages["Ayarlar"]
+sec(sp,"BİLGİ") pad(sp,2)
+irow(sp,"Oyuncu",p.Name)
+irow(sp,"Versiyon","Maysu Hub v9")
+irow(sp,"Toggle","RightCtrl")
+pad(sp,6)
+sec(sp,"GENEL") pad(sp,2)
+tog(sp,"antiAFK","Anti-AFK","AFK kick koruması")
+pad(sp,6)
+sec(sp,"İŞLEMLER") pad(sp,2)
+btn(sp,"Tüm Toggle'ları Kapat",function()
+	for k in pairs(cfg) do if type(cfg[k])=="boolean" then cfg[k]=false end end
+end)
+btn(sp,"Karakteri Resetle",function() pcall(function() p.Character:BreakJoints() end) end)
+btn(sp,"Scripti Yeniden Yükle",function()
+	pcall(function() sg:Destroy() end)
+	task.wait(0.2)
+	loadstring(game:HttpGet("https://raw.githubusercontent.com/Pusat331/maysu-hub/main/MAYSU",true))()
+end)
+btn(sp,"GUI'yi Kapat",function()
+	TS:Create(win,TweenInfo.new(0.15,Enum.EasingStyle.Quart),{Size=UDim2.new(0,720,0,0)}):Play()
+	task.wait(0.16) win.Visible=false win.Size=UDim2.new(0,720,0,480)
+end)
+
+-- ============================================================
+-- AÇILIŞ ANİMASYONU
+-- ============================================================
+win.Size=UDim2.new(0,0,0,0)
+task.wait(0.1)
+TS:Create(win,TweenInfo.new(0.25,Enum.EasingStyle.Quart),{Size=UDim2.new(0,720,0,480)}):Play()
+
+UIS.InputBegan:Connect(function(i,gp)
+	if gp then return end
 	if i.KeyCode==Enum.KeyCode.RightControl then
 		win.Visible=not win.Visible
 		if win.Visible then
 			win.Size=UDim2.new(0,0,0,0)
-			TS:Create(win,TweenInfo.new(0.2,Enum.EasingStyle.Quart),{Size=UDim2.new(0,680,0,440)}):Play()
+			TS:Create(win,TweenInfo.new(0.2,Enum.EasingStyle.Quart),{Size=UDim2.new(0,720,0,480)}):Play()
 		end
 	end
 end)
 
 sw("Lobby")
 
--- Loops
-task.spawn(function() while task.wait(5) do
-	if cfg.upgrade then pcall(function() local u=workspace:FindFirstChild("_UNITS") if u then for _,v in ipairs(u:GetChildren()) do inv("upgrade_unit_ingame") task.wait(0.1) end end end) end
-end end)
-task.spawn(function() while task.wait(60) do
-	if cfg.afk then pcall(function() local V=game:GetService("VirtualUser") V:CaptureController() V:ClickButton2(Vector2.new(0,0)) end) end
-end end)
-task.spawn(function() while task.wait(25) do
-	if cfg.redeem then inv("redeem_all_quests") inv("claim_daily_reward") end
-	if cfg.spin then inv("daily_spin") end
-	if cfg.quest then inv("claim_all_quests") end
-	if cfg.milestone then inv("ClaimMilestone") end
-	if cfg.battlepass then inv("claim_battlepass_rewards") end
-	if cfg.index then inv("claim_all_index") end
-	if cfg.playtime then inv("playtime_rewards_claim") end
-end end)
-task.spawn(function() while task.wait(30) do
-	if cfg.summon then inv("summon") inv("summon_unit") end
-end end)
+-- ============================================================
+-- ARKA PLAN DÖNGÜLER
+-- ============================================================
 pcall(function()
 	local e=RS:FindFirstChild("endpoints") if not e then return end
 	local s=e:FindFirstChild("server_to_client") if not s then return end
 	local gf=s:FindFirstChild("game_finished")
-	if gf then gf.OnClientEvent:Connect(function() task.wait(2)
-		if cfg.farm then inv("request_start_game") end
-		if cfg.redeem then inv("redeem_all_quests") inv("claim_daily_reward") end
+	if gf then gf.OnClientEvent:Connect(function()
+		task.wait(2)
+		if cfg.autoRetry then inv("request_start_game") inv("retry_game") return end
+		if cfg.autoNext then inv("vote_start") inv("vote_next") end
+		if cfg.autoJoinLatest then inv("auto_join_latest") inv("matchmake",{mode="Story"}) end
+		if cfg.autoDaily then inv("claim_daily_reward") end
+		if cfg.autoQuest then inv("redeem_all_quests") end
+		if cfg.autoBattlepass then inv("claim_battlepass_rewards") end
 	end) end
-	local ws=s:FindFirstChild("wave_started")
-	if ws then ws.OnClientEvent:Connect(function() if cfg.skip then task.wait(0.5) inv("vote_wave_skip") end end) end
+	local wstart=s:FindFirstChild("wave_started")
+	if wstart then wstart.OnClientEvent:Connect(function()
+		if cfg.autoSkip then task.wait(0.3) inv("vote_wave_skip") inv("skip_wave") end
+	end) end
+	local gs=s:FindFirstChild("game_started")
+	if gs then gs.OnClientEvent:Connect(function()
+		if cfg.autoPlace then
+			task.wait(1)
+			local svc=getPlacement()
+			if svc then pcall(function() svc.can_place=true end) end
+			inv("place_unit") inv("place_all_units")
+		end
+	end) end
 end)
-pcall(function() game:GetService("StarterGui"):SetCore("SendNotification",{Title="Maysu Hub",Text="v7 PRO Aktif!",Duration=4}) end)
+
+-- Ana loop (25s)
+task.spawn(function() while task.wait(25) do
+	if cfg.autoDaily then inv("claim_daily_reward") end
+	if cfg.autoSpin then inv("daily_spin") inv("spin_wheel") end
+	if cfg.autoQuest then inv("redeem_all_quests") inv("claim_all_quests") end
+	if cfg.autoMilestone then inv("ClaimMilestone") inv("claim_milestone") end
+	if cfg.autoBattlepass then inv("claim_battlepass_rewards") end
+	if cfg.autoIndex then inv("claim_all_index") end
+	if cfg.autoPlaytime then inv("playtime_rewards_claim") end
+	if cfg.autoGroupReward then inv("ClaimGroupRewards") end
+	if cfg.autoSummon then inv("summon") inv("summon_unit") end
+end end)
+
+-- Lobby/Map join loop (10s)
+task.spawn(function() while task.wait(10) do
+	if cfg.autoJoinLatest then inv("auto_join_latest") inv("matchmake",{mode=cfg.selectedMode}) end
+	if cfg.autoMatchmake then inv("matchmake",{mode=cfg.selectedMode}) end
+	if cfg.autoJoinMap then
+		inv("select_map",{mode=cfg.selectedMode,act=cfg.selectedAct,map=cfg.selectedMap,difficulty=cfg.selectedDiff})
+		inv("join_map")
+	end
+	if cfg.autoRaid then
+		inv("join_raid",{raid=cfg.selectedRaid,difficulty=cfg.selectedDiff})
+		inv("raid_matchmake",{name=cfg.selectedRaid})
+	end
+end end)
+
+-- Auto start (5s)
+task.spawn(function() while task.wait(5) do
+	if cfg.autoStart then inv("request_start_game") inv("vote_start") end
+	if cfg.autoGates then inv("start_gates") inv("join_gates") end
+end end)
+
+-- Auto upgrade/cook (8s)
+task.spawn(function() while task.wait(8) do
+	if cfg.autoUpgrade then
+		pcall(function()
+			local units=workspace:FindFirstChild("_UNITS") or workspace:FindFirstChild("Units")
+			if units then
+				for _,u in ipairs(units:GetChildren()) do
+					inv("upgrade_unit_ingame") task.wait(0.08)
+				end
+			end
+			inv("upgrade_all_units")
+		end)
+	end
+	if cfg.autoCook then
+		inv("cook_unit") inv("merge_unit") inv("cook_all") task.wait(0.5)
+	end
+end end)
+
+-- Anti-AFK (60s)
+task.spawn(function() while task.wait(60) do
+	if cfg.antiAFK then
+		pcall(function()
+			local VU=game:GetService("VirtualUser")
+			VU:CaptureController() VU:ClickButton2(Vector2.new(0,0))
+		end)
+	end
+end end)
+
+pcall(function()
+	game:GetService("StarterGui"):SetCore("SendNotification",{
+		Title="Maysu Hub",Text="v9 | RightCtrl = Toggle",Duration=5
+	})
+end)
