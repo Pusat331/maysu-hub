@@ -5,8 +5,21 @@ local UserInputService = game:GetService("UserInputService")
 local HTTP = game:GetService("HttpService")
 local RS = game:GetService("ReplicatedStorage")
 
-local player = Players.LocalPlayer
+local player = Players.LocalPlayer or Players.PlayerAdded:Wait()
 local playerGui = player:WaitForChild("PlayerGui", 10) or player.PlayerGui
+
+local function hex(h)
+	if Color3.fromHex then
+		local ok, c = pcall(Color3.fromHex, h)
+		if ok and typeof(c) == "Color3" then return c end
+	end
+	h = tostring(h):gsub("#", "")
+	return Color3.fromRGB(
+		tonumber(h:sub(1, 2), 16) or 0,
+		tonumber(h:sub(3, 4), 16) or 0,
+		tonumber(h:sub(5, 6), 16) or 0
+	)
+end
 
 -- ============ CONFIG ============
 local cfg = {
@@ -64,16 +77,16 @@ pcall(function() playerGui:FindFirstChild("MAYSU_HUB"):Destroy() end)
 
 -- ============ COLORS ============
 local COLORS = {
-	Background  = Color3.fromHex("0D0D11"),
-	Panel       = Color3.fromHex("15151B"),
-	Sidebar     = Color3.fromHex("111116"),
-	Card        = Color3.fromHex("19191F"),
-	CardHover   = Color3.fromHex("22222A"),
-	Accent      = Color3.fromHex("C82846"),
-	AccentSoft  = Color3.fromHex("7E1B30"),
-	Text        = Color3.fromHex("E0E0F4"),
-	Muted       = Color3.fromHex("92929F"),
-	Stroke      = Color3.fromHex("303039"),
+	Background  = hex("0D0D11"),
+	Panel       = hex("15151B"),
+	Sidebar     = hex("111116"),
+	Card        = hex("19191F"),
+	CardHover   = hex("22222A"),
+	Accent      = hex("C82846"),
+	AccentSoft  = hex("7E1B30"),
+	Text        = hex("E0E0F4"),
+	Muted       = hex("92929F"),
+	Stroke      = hex("303039"),
 	Green       = Color3.fromRGB(50, 210, 80),
 }
 
@@ -86,6 +99,8 @@ screenGui.Name = "MAYSU_HUB"
 screenGui.ResetOnSpawn = false
 screenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 screenGui.IgnoreGuiInset = false
+screenGui.DisplayOrder = 1000
+screenGui.Enabled = true
 pcall(function() screenGui.Parent = game:GetService("CoreGui") end)
 if not screenGui.Parent then screenGui.Parent = playerGui end
 if not screenGui.Parent then screenGui.Parent = player.PlayerGui end
@@ -170,7 +185,7 @@ end)
 local statBar = Instance.new("Frame", sidebar)
 statBar.Size = UDim2.new(1, 0, 0, 52)
 statBar.Position = UDim2.new(0, 0, 1, -52)
-statBar.BackgroundColor3 = Color3.fromHex("0F0F14")
+statBar.BackgroundColor3 = hex("0F0F14")
 statBar.BorderSizePixel = 0
 local statSep = Instance.new("Frame", statBar)
 statSep.Size = UDim2.new(1, -16, 0, 1)
@@ -587,6 +602,8 @@ local function textInput(parent, lbl, key, placeholder)
 end
 
 local function slider(parent, lbl, minV, maxV, key)
+	cfg[key] = math.clamp(tonumber(cfg[key]) or minV, minV, maxV)
+	local rel0 = (cfg[key] - minV) / (maxV - minV)
 	local f = Instance.new("Frame", parent)
 	f.BackgroundColor3 = COLORS.Card; f.BorderSizePixel = 0; f.Size = UDim2.new(1,0,0,42)
 	Instance.new("UICorner", f).CornerRadius = UDim.new(0,8)
@@ -606,11 +623,11 @@ local function slider(parent, lbl, minV, maxV, key)
 	track.BackgroundColor3 = COLORS.Stroke; track.BorderSizePixel = 0
 	Instance.new("UICorner", track).CornerRadius = UDim.new(0,2)
 	local fill = Instance.new("Frame", track)
-	fill.Size = UDim2.new((cfg[key]-minV)/(maxV-minV),0,1,0)
+	fill.Size = UDim2.new(rel0,0,1,0)
 	fill.BackgroundColor3 = COLORS.Accent; fill.BorderSizePixel = 0
 	Instance.new("UICorner", fill).CornerRadius = UDim.new(0,2)
 	local thumb = Instance.new("TextButton", track)
-	thumb.Size = UDim2.fromOffset(14,14); thumb.Position = UDim2.new((cfg[key]-minV)/(maxV-minV),-7,0.5,-7)
+	thumb.Size = UDim2.fromOffset(14,14); thumb.Position = UDim2.new(rel0,-7,0.5,-7)
 	thumb.BackgroundColor3 = COLORS.Text; thumb.BorderSizePixel = 0; thumb.Text = ""; thumb.AutoButtonColor = false
 	Instance.new("UICorner", thumb).CornerRadius = UDim.new(1,0)
 	local dragging = false
@@ -862,7 +879,7 @@ btn(rp, "* TUMUNU AL", function()
 		showToast("Tum oduller alindi!", COLORS.Accent)
 		sendWebhook("Tum oduller toplandi!")
 	end)
-end, Color3.fromHex("1A1206"))
+end, hex("1A1206"))
 btn(rp, "Gunluk Odul", function() inv("claim_daily_reward") inv("login_rewards_claim") showToast("Gunluk odul!") end)
 btn(rp, "Daily Spin", function() inv("daily_spin") inv("spin_wheel") end)
 btn(rp, "Quest", function() inv("redeem_all_quests") inv("claim_all_quests") end)
@@ -987,7 +1004,7 @@ local function collectButtons()
 	for _, pg in pairs(pages) do
 		for _, v in ipairs(pg:GetDescendants()) do
 			if v:IsA("TextButton") and v.Text ~= "" then
-				table.insert(allButtons, {btn=v, page=pg.Name})
+				table.insert(allButtons, {btn=v, tab=pg.Name:gsub("Page$", "")})
 			end
 		end
 	end
@@ -1001,9 +1018,9 @@ searchBox:GetPropertyChangedSignal("Text"):Connect(function()
 		return
 	end
 	for _, item in ipairs(allButtons) do
-		if item.btn.Text:lower():find(q) then
+		if item.btn.Text:lower():find(q, 1, true) then
 			item.btn.BackgroundTransparency = 0
-			showTab(item.page)
+			showTab(item.tab)
 		else
 			item.btn.BackgroundTransparency = 0.5
 		end
