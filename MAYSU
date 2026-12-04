@@ -53,7 +53,7 @@ local function sendWebhook(msg)
 	if cfg.webhookURL == "" then return end
 	pcall(function()
 		HTTP:PostAsync(cfg.webhookURL, HTTP:JSONEncode({
-			content = "🔴 **Maysu Hub** | " .. msg
+			content = "[!] **Maysu Hub** | " .. msg
 		}), Enum.HttpContentType.ApplicationJson)
 	end)
 end
@@ -144,7 +144,7 @@ brandSub.Position = UDim2.fromOffset(16, 34)
 brandSub.Size = UDim2.new(1, -32, 0, 16)
 brandSub.BackgroundTransparency = 1
 brandSub.Font = Enum.Font.Gotham
-brandSub.Text = "ACX  •  v10 PRO"
+brandSub.Text = "ACX  -  v10 PRO"
 brandSub.TextColor3 = COLORS.Accent
 brandSub.TextSize = 9
 brandSub.TextXAlignment = Enum.TextXAlignment.Left
@@ -179,7 +179,7 @@ statSep.BorderSizePixel = 0
 
 local statLabels = {}
 local statKeys = {"cooks", "raids", "rewards"}
-local statNames = {"Cook", "Raid", "Ödül"}
+local statNames = {"Cook", "Raid", "Odul"}
 for i, k in ipairs(statKeys) do
 	local sf = Instance.new("Frame", statBar)
 	sf.Size = UDim2.new(0.333, 0, 1, -1)
@@ -262,7 +262,7 @@ searchBox.BackgroundColor3 = COLORS.Card
 searchBox.BorderSizePixel = 0
 searchBox.ClearTextOnFocus = false
 searchBox.Font = Enum.Font.Gotham
-searchBox.PlaceholderText = "⌕    Ara..."
+searchBox.PlaceholderText = ">>    Ara..."
 searchBox.PlaceholderColor3 = COLORS.Muted
 searchBox.Text = ""
 searchBox.TextColor3 = COLORS.Text
@@ -299,8 +299,8 @@ local function makeTopButton(name, text, xOffset, color)
 	return button
 end
 
-local closeButton    = makeTopButton("Close", "×", -10, COLORS.Accent)
-local minimizeButton = makeTopButton("Minimize", "−", -54)
+local closeButton    = makeTopButton("Close", "x", -10, COLORS.Accent)
+local minimizeButton = makeTopButton("Minimize", "-", -54)
 
 -- Pages host
 local pagesHost = Instance.new("Frame")
@@ -345,8 +345,8 @@ local function showToast(message, color)
 end
 
 -- ============ TABS ============
-local tabNames = {"Lobby", "Bölüm", "Raid", "Cook", "Unitler", "Ödüller", "Ayarlar"}
-local tabIcons = {"⌂", "▣", "✦", "♨", "♙", "◇", "⚙"}
+local tabNames = {"Lobby", "Bolum", "Raid", "Cook", "Unitler", "Oduller", "Ayarlar"}
+local tabIcons = {"H", "#", "*", "C", "U", "O", "S"}
 local pages = {}
 local navButtons = {}
 local tabBadges = {}
@@ -635,17 +635,17 @@ end
 -- LOBBY
 -- ============================================================
 local lp = pages["Lobby"]
-sec(lp, "BİLGİ")
+sec(lp, "BILGI")
 irow(lp, "Oyuncu", player.Name)
 irow(lp, "Versiyon", "Maysu Hub v10 PRO")
 irow(lp, "Toggle", "RightCtrl")
 sec(lp, "OTO LOBBY")
-tog(lp, "autoJoinLatest", "Auto Join Latest", "Son haritaya katıl")
+tog(lp, "autoJoinLatest", "Auto Join Latest", "Son haritaya katil")
 tog(lp, "autoMatchmake", "Auto Matchmake", "Matchmaking ile gir")
-tog(lp, "autoStart", "Auto Start", "Oyunu otomatik başlat")
+tog(lp, "autoStart", "Auto Start", "Oyunu otomatik baslat")
 tog(lp, "autoRetry", "Auto Retry", "Kaybedince tekrar dene")
-tog(lp, "autoNext", "Auto Next", "Bitince sonrakine geç")
-tog(lp, "infiniteFarm", "Infinite Farm", "Bitir→tekrar gir döngüsü")
+tog(lp, "autoNext", "Auto Next", "Bitince sonrakine gec")
+tog(lp, "infiniteFarm", "Infinite Farm", "Bitir->tekrar gir dongusu")
 sec(lp, "SUMMON")
 tog(lp, "autoSummon", "Auto Summon", "Otomatik summon")
 btn(lp, "1x Summon", function()
@@ -656,45 +656,45 @@ end)
 btn(lp, "10x Summon", function()
 	for i=1,10 do inv("summon") inv("summon_unit") task.wait(0.25) end
 	stats.summons = stats.summons + 10
-	showToast("10x Summon tamamlandı!")
+	showToast("10x Summon tamamlandi!")
 end)
-btn(lp, "Lobiye Dön", function()
+btn(lp, "Lobiye Don", function()
 	inv("return_to_lobby") inv("leave_game")
-	showToast("Lobiye dönüldü")
+	showToast("Lobiye donuldu")
 end)
 
 -- ============================================================
--- BÖLÜM
+-- BOLUM
 -- ============================================================
-local bp = pages["Bölüm"]
-sec(bp, "MOD & HARİTA")
+local bp = pages["Bolum"]
+sec(bp, "MOD & HARITA")
 dropdown(bp, "Mod", {"Story","Legend","Gates","Event"}, "selectedMode")
-dropdown(bp, "Bölüm", {"1","2","3","4","5","6","7","8","9","10"}, "selectedAct")
+dropdown(bp, "Bolum", {"1","2","3","4","5","6","7","8","9","10"}, "selectedAct")
 dropdown(bp, "Harita", {"1","2","3","4","5","6","7","8","9","10"}, "selectedMap")
 dropdown(bp, "Zorluk", {"Normal","Hard","Extreme","Nightmare"}, "selectedDiff")
 sec(bp, "OTO HARITA")
-tog(bp, "autoJoinMap", "Auto Join Harita", "Seçili haritaya otomatik gir")
+tog(bp, "autoJoinMap", "Auto Join Harita", "Secili haritaya otomatik gir")
 tog(bp, "autoSkip", "Auto Skip Wave", "Wave skip otomatik")
 tog(bp, "autoGates", "Auto Gates", "Gates modu")
 sec(bp, "MANUEL")
-btn(bp, "Haritaya Katıl", function()
+btn(bp, "Haritaya Katil", function()
 	inv("select_map", {mode=cfg.selectedMode, act=cfg.selectedAct, map=cfg.selectedMap, difficulty=cfg.selectedDiff})
 	inv("join_map") inv("request_start_game")
 	stats.maps = stats.maps + 1
-	showToast("Haritaya katılındı: "..cfg.selectedMode.." "..cfg.selectedAct.."-"..cfg.selectedMap)
+	showToast("Haritaya katilindi: "..cfg.selectedMode.." "..cfg.selectedAct.."-"..cfg.selectedMap)
 end)
 btn(bp, "Wave Skip Oyu", function() inv("vote_wave_skip") inv("skip_wave") end)
-btn(bp, "Oyunu Başlat", function() inv("request_start_game") inv("start_game") end)
-btn(bp, "Cutscene Atla", function() inv("skip_cutscene") inv("cutscene_skip") inv("skip_cinematic") showToast("Cutscene atlandı") end)
-btn(bp, "Oyundan Çık", function() inv("leave_game") inv("return_to_lobby") end)
+btn(bp, "Oyunu Baslat", function() inv("request_start_game") inv("start_game") end)
+btn(bp, "Cutscene Atla", function() inv("skip_cutscene") inv("cutscene_skip") inv("skip_cinematic") showToast("Cutscene atlandi") end)
+btn(bp, "Oyundan Cik", function() inv("leave_game") inv("return_to_lobby") end)
 sec(bp, "MAKRO")
 local macroStatus = Instance.new("TextLabel", bp)
-macroStatus.Text = "⬤  Hazır"; macroStatus.Font = Enum.Font.GothamMedium; macroStatus.TextSize = 9
+macroStatus.Text = "o  Hazir"; macroStatus.Font = Enum.Font.GothamMedium; macroStatus.TextSize = 9
 macroStatus.TextColor3 = COLORS.Muted; macroStatus.BackgroundTransparency = 1
 macroStatus.Size = UDim2.new(1,0,0,20); macroStatus.TextXAlignment = Enum.TextXAlignment.Left
-btn(bp, "⏺  Kayıt Başlat", function()
+btn(bp, "[R]  Kayit Baslat", function()
 	cfg.macroRecording = true; macroData = {}
-	macroStatus.Text = "⏺  Kaydediliyor..."; macroStatus.TextColor3 = COLORS.Accent
+	macroStatus.Text = "[R]  Kaydediliyor..."; macroStatus.TextColor3 = COLORS.Accent
 	macroConn = UserInputService.InputBegan:Connect(function(inp, gpe)
 		if gpe then return end
 		if inp.UserInputType == Enum.UserInputType.MouseButton1 then
@@ -702,52 +702,52 @@ btn(bp, "⏺  Kayıt Başlat", function()
 		end
 	end)
 end)
-btn(bp, "⏹  Kayıt Durdur", function()
+btn(bp, "[S]  Kayit Durdur", function()
 	cfg.macroRecording = false
 	if macroConn then macroConn:Disconnect(); macroConn = nil end
-	macroStatus.Text = "✔  Tamamlandı ("..#macroData.." hareket)"; macroStatus.TextColor3 = COLORS.Green
+	macroStatus.Text = "[OK]  Tamamlandi ("..#macroData.." hareket)"; macroStatus.TextColor3 = COLORS.Green
 end)
-btn(bp, "▶  Makro Oynat", function()
-	if #macroData == 0 then macroStatus.Text = "⚠  Kayıt yok!" return end
-	cfg.macroPlaying = true; macroStatus.Text = "▶  Oynatılıyor..."; macroStatus.TextColor3 = Color3.fromRGB(60,150,220)
+btn(bp, "[>]  Makro Oynat", function()
+	if #macroData == 0 then macroStatus.Text = "[!]  Kayit yok!" return end
+	cfg.macroPlaying = true; macroStatus.Text = "[>]  Oynatiliyor..."; macroStatus.TextColor3 = Color3.fromRGB(60,150,220)
 	task.spawn(function()
 		for i, step in ipairs(macroData) do
 			if not cfg.macroPlaying then break end
 			task.wait(i>1 and math.max(0, step.t - macroData[i-1].t) or 0)
 			inv("place_unit")
 		end
-		cfg.macroPlaying = false; macroStatus.Text = "✔  Tamamlandı"; macroStatus.TextColor3 = COLORS.Green
+		cfg.macroPlaying = false; macroStatus.Text = "[OK]  Tamamlandi"; macroStatus.TextColor3 = COLORS.Green
 	end)
 end)
 
 -- ============================================================
--- RAİD
+-- RAID
 -- ============================================================
 local raidp = pages["Raid"]
-sec(raidp, "RAİD SEÇ")
+sec(raidp, "RAID SEC")
 dropdown(raidp, "Raid", {"Shinjuku","Infinity Castle","Infinity Castle 2","Mugen Train","Dark Continent","Marineford","Soul Society"}, "selectedRaid")
 dropdown(raidp, "Zorluk", {"Normal","Hard","Extreme","Nightmare"}, "selectedDiff")
-sec(raidp, "OTO RAİD")
-tog(raidp, "autoRaid", "Auto Raid", "Seçili raidi otomatik oyna")
-tog(raidp, "autoStart", "Auto Raid Start", "Raidi otomatik başlat")
+sec(raidp, "OTO RAID")
+tog(raidp, "autoRaid", "Auto Raid", "Secili raidi otomatik oyna")
+tog(raidp, "autoStart", "Auto Raid Start", "Raidi otomatik baslat")
 tog(raidp, "autoSkip", "Auto Skip Wave", "Wave skip")
 sec(raidp, "MANUEL")
-btn(raidp, "Raide Katıl", function()
+btn(raidp, "Raide Katil", function()
 	inv("join_raid", {raid=cfg.selectedRaid, difficulty=cfg.selectedDiff})
 	inv("raid_matchmake", {name=cfg.selectedRaid})
 	inv("start_raid")
 	stats.raids = stats.raids + 1; updateStat("raids")
-	showToast("Raid başlatıldı: "..cfg.selectedRaid, COLORS.Accent)
-	sendWebhook("Raid başlatıldı: "..cfg.selectedRaid)
+	showToast("Raid baslatildi: "..cfg.selectedRaid, COLORS.Accent)
+	sendWebhook("Raid baslatildi: "..cfg.selectedRaid)
 end)
-btn(raidp, "Raid Başlat", function() inv("start_raid") inv("request_start_game") end)
+btn(raidp, "Raid Baslat", function() inv("start_raid") inv("request_start_game") end)
 btn(raidp, "Cutscene Atla", function() inv("skip_cutscene") inv("cutscene_skip") end)
-btn(raidp, "Raid Ödüllerini Al", function()
+btn(raidp, "Raid Odullerini Al", function()
 	inv("claim_raid_rewards") inv("raid_rewards_claim")
 	stats.rewards = stats.rewards + 1; updateStat("rewards")
-	showToast("Raid ödülleri alındı!", COLORS.Accent)
+	showToast("Raid odulleri alindi!", COLORS.Accent)
 end)
-btn(raidp, "Raidten Çık", function() inv("leave_raid") inv("return_to_lobby") end)
+btn(raidp, "Raidten Cik", function() inv("leave_raid") inv("return_to_lobby") end)
 
 -- ============================================================
 -- COOK
@@ -755,61 +755,61 @@ btn(raidp, "Raidten Çık", function() inv("leave_raid") inv("return_to_lobby") 
 local cp = pages["Cook"]
 sec(cp, "OTO COOK")
 tog(cp, "autoCook", "Auto Cook", "Otomatik cook/merge")
-sec(cp, "COOK İŞLEMLERİ")
+sec(cp, "COOK ISLEMLERI")
 btn(cp, "Cook Yap", function()
 	inv("cook_unit") inv("merge_unit") inv("upgrade_unit")
 	stats.cooks = stats.cooks + 1; updateStat("cooks")
 end)
 btn(cp, "Cook x5", function()
 	for i=1,5 do inv("cook_unit") inv("merge_unit") task.wait(0.3) end
-	stats.cooks = stats.cooks + 5; updateStat("cooks"); showToast("5x Cook yapıldı!")
+	stats.cooks = stats.cooks + 5; updateStat("cooks"); showToast("5x Cook yapildi!")
 end)
 btn(cp, "Cook x10", function()
 	for i=1,10 do inv("cook_unit") inv("merge_unit") task.wait(0.3) end
-	stats.cooks = stats.cooks + 10; updateStat("cooks"); showToast("10x Cook yapıldı!")
+	stats.cooks = stats.cooks + 10; updateStat("cooks"); showToast("10x Cook yapildi!")
 end)
 btn(cp, "Cook x25", function()
 	task.spawn(function()
 		for i=1,25 do inv("cook_unit") inv("merge_unit") task.wait(0.25) end
 		stats.cooks = stats.cooks + 25; updateStat("cooks")
-		showToast("25x Cook tamamlandı!"); sendWebhook("25x Cook tamamlandı!")
+		showToast("25x Cook tamamlandi!"); sendWebhook("25x Cook tamamlandi!")
 	end)
 end)
-btn(cp, "Tüm Dupları Cook Et", function()
+btn(cp, "Tum Duplari Cook Et", function()
 	task.spawn(function()
 		for _, n in ipairs({"cook_all","merge_all","cook_duplicates"}) do inv(n) task.wait(0.2) end
-		showToast("Tüm duplar cook edildi!")
+		showToast("Tum duplar cook edildi!")
 	end)
 end)
-sec(cp, "YÜKSELTME")
+sec(cp, "YUKSELTME")
 btn(cp, "Evolve Units", function() inv("evolve_unit") inv("unit_evolve") end)
 btn(cp, "Max Upgrade", function() inv("max_upgrade_units") inv("upgrade_all_units") end)
 
 -- ============================================================
--- ÜNİTLER
+-- UNITLER
 -- ============================================================
 local up = pages["Unitler"]
-sec(up, "OTO ÜNİTE")
-tog(up, "autoPlace", "Auto Place", "Üniteleri otomatik yerleştir")
-tog(up, "autoUpgrade", "Auto Upgrade", "Üniteleri otomatik yükselt")
-tog(up, "autoSell", "Auto Sell Low", "Düşük üniteleri sat")
+sec(up, "OTO UNITE")
+tog(up, "autoPlace", "Auto Place", "Uniteleri otomatik yerlestir")
+tog(up, "autoUpgrade", "Auto Upgrade", "Uniteleri otomatik yukselt")
+tog(up, "autoSell", "Auto Sell Low", "Dusuk uniteleri sat")
 sec(up, "PLACEMENT")
-btn(up, "Tüm Üniteleri Yerleştir", function()
+btn(up, "Tum Uniteleri Yerlestir", function()
 	local svc = getPlacement()
 	if svc then pcall(function() svc.can_place = true end) end
 	inv("place_unit") inv("place_all_units")
-	showToast("Üniteler yerleştirildi")
+	showToast("Uniteler yerlestirildi")
 end)
-btn(up, "Tüm Üniteleri Yükselt", function()
+btn(up, "Tum Uniteleri Yukselt", function()
 	inv("upgrade_all_units") inv("max_upgrade_units")
-	showToast("Üniteler yükseltildi")
+	showToast("Uniteler yukseltildi")
 end)
-btn(up, "Tüm Üniteleri Sat", function() inv("sell_all_units") inv("sell_all") showToast("Üniteler satıldı") end)
-btn(up, "En İyi Üniteleri Kullan", function() inv("equip_best_units") inv("auto_equip") end)
+btn(up, "Tum Uniteleri Sat", function() inv("sell_all_units") inv("sell_all") showToast("Uniteler satildi") end)
+btn(up, "En Iyi Uniteleri Kullan", function() inv("equip_best_units") inv("auto_equip") end)
 btn(up, "Relic Ekle", function() inv("equip_relic") inv("auto_equip_relic") end)
 sec(up, "TRAIT")
 local traitInput = textInput(up, "Hedef Trait", "targetTrait", "Crusader, Radiant...")
-tog(up, "autoRerollTrait", "Auto Reroll (Hedefe kadar)", "Hedef trait gelene kadar döner")
+tog(up, "autoRerollTrait", "Auto Reroll (Hedefe kadar)", "Hedef trait gelene kadar doner")
 
 local rerollStatusLbl = Instance.new("TextLabel", up)
 rerollStatusLbl.Text = ""; rerollStatusLbl.Font = Enum.Font.GothamMedium; rerollStatusLbl.TextSize = 9
@@ -819,33 +819,33 @@ rerollStatusLbl.Size = UDim2.new(1,0,0,18); rerollStatusLbl.TextXAlignment = Enu
 btn(up, "Reroll Trait", function()
 	inv("reroll_trait") inv("reroll") inv("reroll_unit_trait")
 	stats.rerolls = stats.rerolls + 1
-	showToast("Trait reroll yapıldı")
+	showToast("Trait reroll yapildi")
 end)
 btn(up, "Reroll x10", function()
 	for i=1,10 do inv("reroll_trait") inv("reroll") task.wait(0.2) end
-	stats.rerolls = stats.rerolls + 10; showToast("10x Reroll tamamlandı")
+	stats.rerolls = stats.rerolls + 10; showToast("10x Reroll tamamlandi")
 end)
 btn(up, "Lock Trait", function() inv("lock_trait") inv("lock_unit_trait") showToast("Trait kilitlendi") end)
-btn(up, "⏹  Reroll Durdur", function()
+btn(up, "[S]  Reroll Durdur", function()
 	activeRerollLoop = false; cfg.autoRerollTrait = false; rerollStatusLbl.Text = ""
 	showToast("Reroll durduruldu")
 end)
 
 -- ============================================================
--- ÖDÜLLER
+-- ODULLER
 -- ============================================================
-local rp = pages["Ödüller"]
-sec(rp, "OTOMATİK")
-tog(rp, "autoDaily", "Auto Daily", "Günlük ödül")
-tog(rp, "autoSpin", "Auto Spin", "Günlük spin")
+local rp = pages["Oduller"]
+sec(rp, "OTOMATIK")
+tog(rp, "autoDaily", "Auto Daily", "Gunluk odul")
+tog(rp, "autoSpin", "Auto Spin", "Gunluk spin")
 tog(rp, "autoBattlepass", "Auto Battlepass", "Battlepass")
-tog(rp, "autoQuest", "Auto Quest", "Quest ödülleri")
+tog(rp, "autoQuest", "Auto Quest", "Quest odulleri")
 tog(rp, "autoMilestone", "Auto Milestone", "Milestone")
-tog(rp, "autoIndex", "Auto Index", "Index ödülleri")
-tog(rp, "autoPlaytime", "Auto Playtime", "Playtime ödülleri")
-tog(rp, "autoGroupReward", "Auto Grup", "Grup ödülleri")
+tog(rp, "autoIndex", "Auto Index", "Index odulleri")
+tog(rp, "autoPlaytime", "Auto Playtime", "Playtime odulleri")
+tog(rp, "autoGroupReward", "Auto Grup", "Grup odulleri")
 sec(rp, "TOPLU AL")
-btn(rp, "★ TÜMÜNÜ AL", function()
+btn(rp, "* TUMUNU AL", function()
 	task.spawn(function()
 		local list = {
 			"claim_daily_reward","login_rewards_claim","daily_spin","spin_wheel",
@@ -857,44 +857,44 @@ btn(rp, "★ TÜMÜNÜ AL", function()
 		}
 		for _, n in ipairs(list) do inv(n) task.wait(0.15) end
 		stats.rewards = stats.rewards + 1; updateStat("rewards")
-		setBadge("Ödüller", 0)
-		showToast("Tüm ödüller alındı!", COLORS.Accent)
-		sendWebhook("Tüm ödüller toplandı!")
+		setBadge("Oduller", 0)
+		showToast("Tum oduller alindi!", COLORS.Accent)
+		sendWebhook("Tum oduller toplandi!")
 	end)
 end, Color3.fromHex("1A1206"))
-btn(rp, "Günlük Ödül", function() inv("claim_daily_reward") inv("login_rewards_claim") showToast("Günlük ödül!") end)
+btn(rp, "Gunluk Odul", function() inv("claim_daily_reward") inv("login_rewards_claim") showToast("Gunluk odul!") end)
 btn(rp, "Daily Spin", function() inv("daily_spin") inv("spin_wheel") end)
 btn(rp, "Quest", function() inv("redeem_all_quests") inv("claim_all_quests") end)
 btn(rp, "Battlepass", function() inv("claim_battlepass_rewards") end)
 btn(rp, "Milestone", function() inv("ClaimMilestone") inv("claim_milestone") end)
 btn(rp, "Index", function() inv("claim_all_index") end)
-btn(rp, "Grup Ödülü", function() inv("ClaimGroupRewards") end)
+btn(rp, "Grup Odulu", function() inv("ClaimGroupRewards") end)
 btn(rp, "Event", function() inv("events_claim") end)
 
 -- ============================================================
 -- AYARLAR
 -- ============================================================
 local sp = pages["Ayarlar"]
-sec(sp, "BİLGİ")
+sec(sp, "BILGI")
 irow(sp, "Oyuncu", player.Name)
 irow(sp, "Versiyon", "v10 PRO")
 irow(sp, "Toggle", "RightCtrl")
 sec(sp, "GENEL")
-tog(sp, "antiAFK", "Anti-AFK", "AFK kick koruması")
-slider(sp, "Loop Hızı (sn)", 1, 20, "loopSpeed")
+tog(sp, "antiAFK", "Anti-AFK", "AFK kick korumasi")
+slider(sp, "Loop Hizi (sn)", 1, 20, "loopSpeed")
 sec(sp, "DISCORD WEBHOOK")
 textInput(sp, "URL", "webhookURL", "https://discord.com/api/webhooks/...")
 btn(sp, "Test Webhook", function()
-	showToast("Webhook gönderiliyor...")
-	sendWebhook("Maysu Hub v10 bağlı! | Oyuncu: "..player.Name)
+	showToast("Webhook gonderiliyor...")
+	sendWebhook("Maysu Hub v10 bagli! | Oyuncu: "..player.Name)
 end)
-sec(sp, "İŞLEMLER")
-btn(sp, "Tüm Toggle'ları Kapat", function()
+sec(sp, "ISLEMLER")
+btn(sp, "Tum Toggle'lari Kapat", function()
 	for k in pairs(cfg) do if type(cfg[k]) == "boolean" then cfg[k] = false end end
 	activeRerollLoop = false
-	showToast("Tüm özellikler kapatıldı")
+	showToast("Tum ozellikler kapatildi")
 end)
-btn(sp, "Scripti Yeniden Yükle", function()
+btn(sp, "Scripti Yeniden Yukle", function()
 	pcall(function() screenGui:Destroy() end)
 	task.wait(0.2)
 	loadstring(game:HttpGet("https://raw.githubusercontent.com/Pusat331/maysu-hub/main/MAYSU", true))()
@@ -906,7 +906,7 @@ btn(sp, "GUI'yi Kapat", function()
 end)
 
 -- ============================================================
--- DRAG, MİNİMİZE, KAPAT
+-- DRAG, MINIMIZE, KAPAT
 -- ============================================================
 do
 	local dragging, dragInput, dragStart, startPosition = false
@@ -944,7 +944,7 @@ minimizeButton.Activated:Connect(function()
 	else
 		sidebar.Visible = true; pagesHost.Visible = true
 		content.Position = UDim2.new(0,185,0,0); content.Size = UDim2.new(1,-185,1,0)
-		root.Size = expandedSize; minimizeButton.Text = "−"
+		root.Size = expandedSize; minimizeButton.Text = "-"
 	end
 end)
 
@@ -1010,12 +1010,12 @@ searchBox:GetPropertyChangedSignal("Text"):Connect(function()
 end)
 
 -- ============================================================
--- AÇILIŞ
+-- ACILIS
 -- ============================================================
 showTab("Lobby")
 
 -- ============================================================
--- ARKA PLAN DÖNGÜLER
+-- ARKA PLAN DONGULER
 -- ============================================================
 pcall(function()
 	local e = RS:FindFirstChild("endpoints") if not e then return end
@@ -1106,7 +1106,7 @@ task.spawn(function() while task.wait(0.5) do
 			while cfg.autoRerollTrait and activeRerollLoop do
 				inv("reroll_trait") inv("reroll") inv("reroll_unit_trait")
 				count = count + 1; stats.rerolls = stats.rerolls + 1
-				rerollStatusLbl.Text = "🔄 Reroll #"..count.." | Hedef: "..cfg.targetTrait
+				rerollStatusLbl.Text = "[~] Reroll #"..count.." | Hedef: "..cfg.targetTrait
 				local traitVal = nil
 				pcall(function()
 					local char = player.Character
@@ -1117,9 +1117,9 @@ task.spawn(function() while task.wait(0.5) do
 				end)
 				if traitVal and string.lower(tostring(traitVal)):find(string.lower(cfg.targetTrait)) then
 					cfg.autoRerollTrait = false; activeRerollLoop = false
-					rerollStatusLbl.Text = "✔  "..cfg.targetTrait.." bulundu! ("..count.." reroll)"
-					showToast("🎉 "..cfg.targetTrait.." bulundu! "..count.." reroll", COLORS.Green)
-					sendWebhook("🎉 "..cfg.targetTrait.." trait bulundu! "..count.." reroll")
+					rerollStatusLbl.Text = "[OK]  "..cfg.targetTrait.." bulundu! ("..count.." reroll)"
+					showToast("[!] "..cfg.targetTrait.." bulundu! "..count.." reroll", COLORS.Green)
+					sendWebhook("[!] "..cfg.targetTrait.." trait bulundu! "..count.." reroll")
 					break
 				end
 				task.wait(math.max(0.15, cfg.loopSpeed))
@@ -1141,7 +1141,7 @@ end end)
 
 -- Badge (60s)
 task.spawn(function() while task.wait(60) do
-	setBadge("Ödüller", 1)
+	setBadge("Oduller", 1)
 end end)
 
 pcall(function()
@@ -1150,4 +1150,4 @@ pcall(function()
 	})
 end)
 
-showToast("Maysu Hub v10 PRO yüklendi! 🔴")
+showToast("Maysu Hub v10 PRO yuklendi! [!]")
